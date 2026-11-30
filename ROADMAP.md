@@ -101,7 +101,8 @@ The [MVP completion checklist](PILOT_DEPLOYMENT.md#mvp-completion-checklist) def
 - [x] Document the [Vercel deployment requirements and pilot setup](PILOT_DEPLOYMENT.md). Identify Storage Ops Dev as the reporting app and Storage Tunnel Test as the old echo app.
 - [x] Prepare the Storage Ops product and plugin name, [256 px logo](STORAGE_OPS_LOGO.png), and [animated application walkthrough](STORAGE_OPS_FLOW.html).
 - [ ] Keep one project connection in ChatGPT. Rename Storage Ops Dev to **Storage Ops**, apply the new icon, and remove **Storage Tunnel Test** after the removal target is approved. Verify the remaining app can sign in and run a report.
-- [ ] Build the platform-admin provisioning workspace. Enforce platform-admin access on the server for organization and facility creation/import, owner invitations, and operator facility assignments. Audit each change and test that owners and operators cannot use those routes.
+- [x] Implement and verify local platform-admin provisioning for manual organization and facility creation, owner and operator invitations, facility assignment and revocation, and audit history. Browser-route and database checks verified access boundaries.
+- [ ] Register the real platform administrator in the hosted environment. Connect platform-admin CSV imports to the Stage 5 workflow and rehearse the live invitations.
 - [ ] Implement shared hosted sign-in state and Vercel request handlers, then verify HTTPS discovery and authentication on an approved hosting plan.
 
 - [ ] Verify a live ChatGPT connection with a confirmed Operator B sign-in. The same West lookup returns 99 vacancies for B and no facility data for A.

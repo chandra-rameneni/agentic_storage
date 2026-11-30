@@ -4,7 +4,7 @@ import { Pool } from 'pg';
 
 export async function seed(pool: Pool) {
   const fixture = await readFile(new URL('../fixtures/occupancy.json', import.meta.url), 'utf8');
-  const migrations = ['001_occupancy.sql', '002_facility_access.sql', '003_tenants_and_leases.sql', '004_organization_setup.sql', '005_owner_export.sql'];
+  const migrations = ['001_occupancy.sql', '002_facility_access.sql', '003_tenants_and_leases.sql', '004_organization_setup.sql', '005_owner_export.sql', '006_platform_admin.sql'];
   const db = await pool.connect();
   try {
     await db.query('BEGIN');

@@ -48,4 +48,12 @@ The MVP is complete when a person you authorize can connect **Storage Ops** in C
 - [ ] Run the combined synthetic rehearsal as super admin, owner, and two operators from different organizations. Check counts, readable replies, identical neutral refusals for restricted and unknown facilities, revoked access, export, and hosted backup restore.
 - [ ] Complete security and support readiness before using real records. If the first customer needs a CSV migration, validate and reconcile that import with rollback before it goes live.
 
-[Open the animated system flow](STORAGE_OPS_FLOW.html) or [jump to the super-admin dashboard preview](STAGE_7_ROLE_WORKSPACES.html#admin). The preview shows organization, facility, and access screens on synthetic data. Production super-admin sign-in and persistence remain to be built.
+[Open the animated system flow](STORAGE_OPS_FLOW.html) or [jump to the super-admin dashboard preview](STAGE_7_ROLE_WORKSPACES.html#admin). The preview shows organization, facility, and access screens on synthetic data. The working local admin route is described below. Hosted sign-in and real administrator registration remain open.
+
+## Platform admin
+
+The real admin page is `/admin` in the Auth0-enabled browser app. The **Platform admin** link appears on Overview only for accounts registered as platform administrators. The synthetic demo sign-in cannot use the admin route.
+
+Provision the first platform admin through the database deployment account after migration 006. Compute the operator ID as `staff-` followed by the SHA-256 hex digest of the normalized Auth0 issuer URL, a newline, and the exact Auth0 subject. Use the same issuer as the browser app. Register only that ID in `occupancy.platform_admins`. The setup and reporting database accounts must not be granted write access to this table. Existing seeded test identities use their mapped operator IDs and are not granted platform access.
+
+The dashboard supports creating organizations and facilities, generating verified-email-bound owner and operator invitation links, and adding or revoking assignments for operators who have accepted an invitation. Share the generated invitation link directly with that person. The dashboard lists the latest provisioning changes, while PostgreSQL retains the full audit table. CSV imports, hosted sign-in, and the real administrator account still need pilot rollout work.

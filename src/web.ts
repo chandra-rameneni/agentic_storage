@@ -11,6 +11,7 @@ import { getFacility, getLease, unitStatuses } from './facilities.ts';
 import { escape, facilityLink, facilityPage, leasePage } from './web-details.ts';
 import { acceptSetupInvite, canStartSetup, hasSetupMembership } from './setup.ts';
 import { exportOrganization, listOwnedOrganizations } from './organization-export.ts';
+import { handleAdmin, isPlatformAdmin } from './web-admin.ts';
 import { handleSetup } from './web-setup.ts';
 
 const css = readFileSync(new URL('./web.css', import.meta.url), 'utf8');
@@ -69,9 +70,10 @@ export function createWebApp(pool: Pool, auth?: ReturnType<typeof createWebAuth>
 
     const detail = /^\/facilities\/([^/]{1,300})(?:\/leases\/([^/]{1,300}))?$/.exec(url.pathname);
     const exportRoute = /^\/organizations\/([^/]{1,300})\/export$/.exec(url.pathname);
+    const adminRoute = auth && setupPool && url.pathname === '/admin';
     const chatGuide = url.pathname === '/connect-chatgpt';
     const setupRoute = setupPool && (url.pathname === '/setup' || url.pathname.startsWith('/setup/'));
-    if (!setupRoute && (request.method !== 'GET' || (url.pathname !== '/' && !detail && !chatGuide && !exportRoute))) {
+    if (!(adminRoute && (request.method === 'GET' || request.method === 'POST')) && !setupRoute && (request.method !== 'GET' || (url.pathname !== '/' && !detail && !chatGuide && !exportRoute))) {
       response.writeHead(404).end();
       return;
     }
@@ -91,6 +93,10 @@ export function createWebApp(pool: Pool, auth?: ReturnType<typeof createWebAuth>
       response.writeHead(401).end(page('<p>Sign in to continue.</p><a href="/">Return to Storage Ops</a>'));
       return;
     }
+    if (adminRoute && !identity && request.method === 'POST') {
+      response.writeHead(404).end(page('<h1>Page unavailable</h1>'));
+      return;
+    }
     if (!identity && auth) {
       const notice = url.searchParams.get('signin') === 'failed'
         ? '<p role="alert">Sign-in could not be completed. Try again with an authorized account.</p>'
@@ -107,6 +113,10 @@ ${notice}<a class="sign-in" href="/login">Sign in</a></section>`));
     }
 
     try {
+      if (adminRoute) {
+        await handleAdmin(setupPool, identity.operator, request, response, page);
+        return;
+      }
       if (exportRoute) {
         let id: string;
         try {
@@ -186,6 +196,8 @@ ${firstQuestion}</section>
       const filter = url.searchParams.get('facility')?.trim().toLowerCase() || undefined;
       const rows = filter && filter.length > 100 ? [] : await getFacilityOverview(pool, identity.operator, filter);
       const highest = rows[0];
+      const adminLink = auth && setupPool && await isPlatformAdmin(setupPool, identity.operator)
+        ? '<a href="/admin">Platform admin</a>' : '';
       const ownedOrganizations = await listOwnedOrganizations(pool, identity.operator);
       const exportLinks = ownedOrganizations.map(org =>
         `<a href="/organizations/${encodeURIComponent(org.id)}/export">Export ${escape(org.name)}</a>`).join('');
@@ -204,7 +216,7 @@ ${firstQuestion}</section>
       const listing = rows.map((row) => `<tr><th scope="row"><a href="${facilityLink(row.facility_id)}">${escape(row.name)}</a><small>${escape(row.facility_id)}</small></th>
 <td>${occupancy(row.occupied, row.total)} <small>${row.occupied} of ${row.total}</small></td><td>${row.vacant_units}</td></tr>`).join('');
       response.end(page(`<section class="intro"><div><p class="eyebrow">${escape(identity.label)}</p>
-<h1>Overview</h1><p class="muted">${highest && filter ? escape(highest.name) : 'All authorized facilities'}</p></div><div class="actions">${setupLink}${exportLinks}<a href="/connect-chatgpt">Connect to ChatGPT</a>${switcher}</div></section>
+<h1>Overview</h1><p class="muted">${highest && filter ? escape(highest.name) : 'All authorized facilities'}</p></div><div class="actions">${setupLink}${adminLink}${exportLinks}<a href="/connect-chatgpt">Connect to ChatGPT</a>${switcher}</div></section>
 ${highest ? `<section class="stats" aria-label="Unit status totals">
 <div><span>Occupied</span><strong>${occupancy(totals.occupied, totals.units)}</strong><small>${totals.occupied} of ${totals.units} units</small></div>
 <div><span>Vacant</span><strong>${totals.vacant}</strong></div>
@@ -259,6 +271,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
             return undefined;
           }
           return identity;
+        }
+        if (await isPlatformAdmin(setupPool, identity.operator)) {
+          return { operator: identity.operator, label: 'Platform administrator' };
         }
         return known || await hasSetupMembership(setupPool, identity.operator) ? identity : undefined;
       } : undefined,

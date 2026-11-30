@@ -63,7 +63,7 @@ ${invite.facilityIndex === null ? 'All facilities' : escape(draft.facilities[inv
 <form method="post" action="/setup/publish" class="setup-actions"><input type="hidden" name="revision" value="${escape(setupDraftRevision(draft))}"><button>Publish setup</button></form>`;
 }
 
-async function readForm(request: IncomingMessage): Promise<URLSearchParams> {
+export async function readForm(request: IncomingMessage): Promise<URLSearchParams> {
   if (request.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
     throw new SetupInputError('Submit the setup form from this page.');
   }
