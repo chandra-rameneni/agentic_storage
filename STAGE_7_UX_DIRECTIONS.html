@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage Ops · Operations workspace</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#182e2a;background:#f5f7f4;--green:#145c48;--line:#d7e0d9;--muted:#486358}
+*{box-sizing:border-box}body{margin:0}a{color:var(--green)}button,input{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #90550d;outline-offset:3px}
+.workspace{min-height:calc(100vh - 65px);display:grid;grid-template-columns:208px minmax(0,1fr)}
+aside{background:#12382f;color:#fff;padding:24px 14px}.brand{display:block;font-size:1.23rem;letter-spacing:-.03em;margin:0 12px 26px}.menu-label{font-size:.75rem;color:#c4ddd2;margin:20px 12px 5px}.menu-item{display:block;padding:7px 12px;color:#f5f7f4;font-size:.9rem}.selected{background:#d9eee3;color:#143b30;border-radius:6px;font-weight:700}
+main{padding:22px clamp(16px,4vw,54px);width:100%;max-width:1280px;margin:0 auto}
+.scope{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.9rem}
+h1,h2,p{margin:0}h1{font-size:clamp(1.85rem,4.5vw,2.65rem);line-height:1.13;letter-spacing:-.045em;margin:24px 0 5px}h2{font-size:1.1rem}p.sub{color:var(--muted);margin-bottom:18px}
+.metrics,.panel,.attention{background:white;border:1px solid var(--line);border-radius:8px;margin:16px 0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}.metric{padding:13px 16px}.metric+.metric{border-left:1px solid var(--line)}.metric small{color:var(--muted)}.metric strong{display:block;font-size:1.7rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.attention{border-left:4px solid #9b5c15;background:#fffaf0;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.attention p{margin-top:3px}
+.panel>h2,.panel>p,.panel form{padding:14px 16px}.panel>p{color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:10px 12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}thead{background:#eef4ef;color:#2c4c3f;font-size:.83rem}td:not(:first-child),th:not(:first-child){text-align:right}
+form{display:flex;gap:8px;flex-wrap:wrap}label{width:100%;font-weight:650}input{min-width:0;flex:1;padding:8px 10px;border:1px solid #8da496;border-radius:6px}button{padding:8px 12px;border:0;border-radius:6px;background:var(--green);color:white}dialog{border:1px solid var(--line);border-radius:8px;width:min(440px,calc(100% - 32px));padding:20px}dialog::backdrop{background:#12382f77}dialog p{margin:10px 0}
+[hidden]{display:none!important}
+@media(max-width:700px){.workspace{grid-template-columns:1fr}aside{padding:10px 16px}.brand{margin:0;font-size:1rem}aside .desktop-menu{display:none}main{padding-top:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric:nth-child(3){border-left:0}.metric:nth-child(n+3){border-top:1px solid var(--line)}}
+.operations a{text-decoration:none}.operations a[aria-current]{background:#d9eee3;color:#143b30;border-radius:6px;font-weight:700}.action{font-weight:650}.workspace{min-height:100vh}
+@media(max-width:700px){.operations{display:flex;flex-wrap:wrap;margin-top:6px}.operations a{padding:5px 8px}}
+
+body{background:#f6f5f0;color:#1e2b26}
+aside{background:#142c25;padding:27px 14px}.brand{display:flex;align-items:center;gap:10px;font-size:1.25rem}.brand span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #adcab7;border-radius:7px;color:#d8eabf}
+.operations{display:grid;gap:4px}.operations a[aria-current]{background:#28473b;color:#eff8e9;box-shadow:inset 3px 0 #c6e396}
+main{max-width:1350px;padding-top:24px}.scope{border-color:#dcded5}.scope>span{font-size:.8rem}.scope strong span{margin:0 .4em;color:#748077}
+h1{font-size:clamp(2rem,3.8vw,3.25rem);margin-top:29px}.sub{margin-top:6px}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(235px,1fr);gap:16px;margin:23px 0}
+.capacity,.overview-grid .attention{padding:clamp(16px,2.7vw,30px);border-radius:12px;margin:0}
+.capacity{background:#1c3c30;color:#f6f7e9}.capacity-value{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:4px 0 14px}.capacity-value strong{font-size:clamp(3rem,7vw,5rem);letter-spacing:-.075em;line-height:1.05}.capacity-value span{color:#d4e4d6}
+.status-bar{display:grid;grid-template-columns:18fr 8fr 3fr 1fr;gap:3px;height:10px}.status-bar i{background:#c5e597;border-radius:3px}.status-bar i:nth-child(2){background:#8eaf9e}.status-bar i:nth-child(3){background:#e5c174}.status-bar i:nth-child(4){background:#ef9875}
+.status-key{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 0}.status-key dt{color:#d4e4d6;font-size:.8rem}.status-key dd{margin:0;font-variant-numeric:tabular-nums;font-size:1.05rem;font-weight:650}
+.overview-grid .attention{display:flex;align-items:flex-start;flex-direction:column;justify-content:space-between;background:#fffaf0;border:1px solid #e6d9ba}.attention h2{color:#78501b}.attention strong{font-size:1.25rem;line-height:1.25}.attention p{color:#5f6254}.action{display:inline-flex;gap:8px;text-underline-offset:4px}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 17px}.panel-title a{font-size:.875rem;font-weight:650}
+.facility-panel thead{background:#f0f1e9}.facility-panel table td,.facility-panel table th{padding:12px 16px}
+@media(max-width:850px){.overview-grid{grid-template-columns:1fr}.overview-grid .attention{gap:12px}}
+@media(max-width:700px){aside{padding:12px 14px}.operations{display:flex}.brand{margin:0 0 8px}.status-key{grid-template-columns:repeat(2,1fr)}.facility-panel table td,.facility-panel table th{padding:8px}.scope{font-size:.8rem}}
+</style>
+</head>
+<body>
+<div class="workspace">
+<aside><strong class="brand"><span aria-hidden="true">▥</span> Storage Ops</strong>
+<nav class="operations" aria-label="Workspace">
+<a class="menu-item" href="#daily">Overview</a>
+<a class="menu-item" href="#portfolio">Facilities</a>
+<a class="menu-item" href="#units">Units</a>
+<a class="menu-item" href="#desk">Tenants &amp; Leases</a>
+</nav></aside>
+<main>
+<div class="scope"><strong>Organization A <span aria-hidden="true">/</span> All facilities</strong><span>Demo data</span></div>
+<section id="daily"><h1>Facility overview</h1><p class="sub">3 facilities · 30 storage units</p>
+<div class="overview-grid">
+<section class="capacity" aria-labelledby="capacity-title">
+<h2 id="capacity-title">Portfolio occupancy</h2>
+<p class="capacity-value"><strong>60%</strong><span>18 of 30 units occupied</span></p>
+<div class="status-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<dl class="status-key"><div><dt>Occupied</dt><dd>18</dd></div><div><dt>Vacant</dt><dd>8</dd></div><div><dt>Reserved</dt><dd>3</dd></div><div><dt>Out of service</dt><dd>1</dd></div></dl>
+</section>
+<section class="attention"><h2>Needs attention</h2><div><strong>Unit 010 is out of service</strong><p>North Storage</p></div><a class="action" href="#north-out-of-service">View out-of-service unit <span aria-hidden="true">↗</span></a></section>
+</div>
+<section class="panel facility-panel"><div class="panel-title"><h2>Facilities</h2><a href="#portfolio">View all facilities</a></div><div class="table-wrap" data-facilities></div></section></section>
+<section id="portfolio" hidden><h1>Facilities</h1><p class="sub">Compare the three facilities in your portfolio</p>
+<section class="panel"><h2>Occupancy by facility</h2><div class="table-wrap" data-facilities></div></section>
+<div class="metrics" aria-label="Unit metrics"></div></section>
+<section id="desk" hidden><h1>Tenants &amp; Leases</h1><p class="sub">Find a lease by tenant name or unit number</p>
+<section class="panel"><form id="lookup"><label for="query">Tenant name or unit number</label><input id="query" name="query" placeholder="Try 006 or Avery"><button>Search</button></form>
+<div class="table-wrap"><table><thead><tr><th scope="col">Record</th><th scope="col">Facility</th><th scope="col">Status</th></tr></thead><tbody id="records"></tbody></table></div><p id="result" role="status"></p></section>
+</section>
+<section id="units" hidden><h1>Units</h1><p id="unit-scope" class="sub">All 3 facilities</p><section class="panel">
+<div class="table-wrap"><table><thead><tr><th scope="col">Unit</th><th scope="col">Facility</th><th scope="col">Status</th></tr></thead><tbody id="unit-rows"></tbody></table></div>
+</section><a href="#daily">Back to overview</a></section>
+</main></div>
+<script>
+const metrics = [["Occupied","60%","18 of 30 units"],["Vacant","8","units"],["Reserved","3","units"],["Out of service","1","unit"]];
+const facilities = [["Central Storage","40% · 4/10",5,0],["North Storage","60% · 6/10",2,1],["South Storage","80% · 8/10",1,0]];
+const records = [["Avery Example · Unit 006","Central Storage","Active"],["Sample tenant · Unit 003","North Storage","Active"]];
+const units = facilities.flatMap(([name],idx) => Array.from({length:10},(_,i) => {
+  const n = i + 1;
+  const vacant = [5,2,1][idx];
+  const status = idx === 1 && n === 10 ? "Out of service" :
+    n === (idx === 1 ? 9 : 10) ? "Reserved" : n <= vacant ? "Vacant" : "Occupied";
+  return [String(n).padStart(3,"0"),name,status];
+}));
+document.querySelectorAll(".metrics").forEach(el => el.innerHTML = metrics.map(([label,value,detail]) =>
+  `<div class="metric"><small>${label}</small><strong>${value}</strong><small>${detail}</small></div>`).join(""));
+document.querySelectorAll("[data-facilities]").forEach(el => el.innerHTML =
+  '<table><thead><tr><th scope="col">Facility</th><th scope="col">Occupied</th><th scope="col">Vacant</th><th scope="col">Out of service</th></tr></thead><tbody>' +
+  facilities.map(([name,...values]) => `<tr><th scope="row">${name}</th>${values.map(value => `<td>${value}</td>`).join("")}</tr>`).join("") + '</tbody></table>');
+const directions = ["daily","portfolio","desk","units"];
+function showDirection() {
+  const requested = location.hash.slice(1);
+  const filtered = requested === "north-out-of-service";
+  const active = filtered ? "units" : directions.includes(requested) ? requested : "daily";
+  for (const direction of directions) document.getElementById(direction).hidden = direction !== active;
+  document.querySelectorAll(".operations a").forEach(a => {
+    if (a.hash === "#" + active) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  });
+  document.getElementById("unit-scope").textContent = filtered ? "North Storage · Out of service" : "All 3 facilities";
+  const shown = filtered ? units.filter(([,facility,status]) => facility === "North Storage" && status === "Out of service") : units;
+  document.getElementById("unit-rows").innerHTML = shown.map(([unit,facility,status]) =>
+    `<tr><th scope="row">${unit}</th><td>${facility}</td><td>${status}</td></tr>`).join("");
+}
+function showRecords(query = "") {
+  const matches = records.filter(row => row.join(" ").toLowerCase().includes(query.toLowerCase()));
+  document.getElementById("records").innerHTML = matches.map(([name,...values]) =>
+    `<tr><th scope="row">${name}</th>${values.map(value => `<td>${value}</td>`).join("")}</tr>`).join("");
+  document.getElementById("result").textContent = matches.length ? `${matches.length} sample records` : "No sample records match your search.";
+}
+window.addEventListener("hashchange",showDirection);
+document.getElementById("lookup").addEventListener("submit", event => {
+  event.preventDefault();
+  showRecords(document.getElementById("query").value.trim());
+});
+showDirection();
+showRecords();
+</script>
+</body>
+</html>

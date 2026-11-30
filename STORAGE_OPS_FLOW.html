@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage Ops · From setup to first answer</title>
+<style>
+:root{font:16px/1.45 system-ui,sans-serif;color:#18362c;background:#f1f3ec;--ink:#18362c;--muted:#4c655a;--edge:#d3ddd2;--green:#174938}
+*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #a75c15;outline-offset:3px}
+main{max-width:1170px;margin:auto;padding:clamp(18px,5vw,60px)}header{display:flex;gap:14px;align-items:center}header img{width:44px;height:44px;border-radius:11px}header strong{font-size:19px}h1,h2,p{margin:0}h1{font-size:clamp(2.2rem,6vw,4.3rem);letter-spacing:-.07em;line-height:1;margin:28px 0 10px}.intro{color:var(--muted);max-width:58ch}
+.flow{display:grid;grid-template-columns:minmax(205px,1fr) 2.2fr;gap:18px;margin-top:25px}.steps{display:grid;gap:6px;align-content:start}.steps button{text-align:left;padding:10px 12px;background:#fff;border:1px solid var(--edge);border-radius:9px;color:var(--ink)}.steps button[aria-current]{background:#dcebd2;border-color:#8daa7d;font-weight:700}.steps span{display:inline-block;width:25px;color:var(--muted)}
+.stage{background:white;border:1px solid var(--edge);border-radius:15px;overflow:hidden}.progress{height:5px;background:#e6ebe3}.progress i{display:block;background:#77a55f;height:100%;width:calc(var(--step,1)*12.5%);transition:width .35s ease}.content{padding:clamp(16px,3vw,34px);min-height:260px}.content h2{font-size:clamp(1.5rem,3vw,2.25rem);line-height:1.1;letter-spacing:-.045em;margin:10px 0}.content p{max-width:56ch}.role{font-size:.85rem;color:var(--muted);font-weight:650}.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}.path span{background:#eaf1e6;padding:6px 10px;border-radius:7px;font-size:.9rem}.path b{color:#548356}.detail{margin-top:18px;border-left:3px solid #9db590;padding-left:12px;color:var(--muted)}.controls{padding:14px clamp(16px,3vw,34px);border-top:1px solid var(--edge);display:flex;gap:7px;flex-wrap:wrap}.controls button{border:1px solid var(--edge);border-radius:8px;background:white;padding:6px 10px;color:var(--ink)}.controls #play{background:var(--green);color:white}.controls button:disabled{opacity:.45;cursor:default}.enter{animation:appear .3s ease both}@keyframes appear{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:740px){.flow{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.architecture{margin-top:24px;background:#fff;border:1px solid var(--edge);border-radius:15px;padding:16px;display:grid;gap:12px}
+.system-path{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.system-path span,.system-path a{background:#eaf1e6;color:var(--ink);padding:7px 10px;border-radius:7px}.system-path .server{background:var(--green);color:white;font-weight:700}.architecture small{color:var(--muted)}
+</style>
+</head>
+<body><main>
+<header><img src="STORAGE_OPS_LOGO.png" alt=""><strong>Storage Ops</strong></header>
+<h1>From setup to first answer</h1>
+<p class="intro">See how an organization gets set up, how staff get access, and how ChatGPT answers a question using the same facility records.</p>
+<section class="architecture" aria-label="Storage Ops architecture">
+<h2>Where each part runs</h2>
+<div class="system-path"><a href="STAGE_7_ROLE_WORKSPACES.html#admin">Super-admin dashboard preview</a><b aria-hidden="true">→</b><span>Storage Ops browser app</span><b aria-hidden="true">→</b><span>PostgreSQL</span></div>
+<div class="system-path"><span>Operator in ChatGPT</span><b aria-hidden="true">→</b><span>Storage Ops plugin</span><b aria-hidden="true">→</b><span class="server">Storage Ops MCP server</span><b aria-hidden="true">→</b><span>PostgreSQL</span></div>
+<small>Hosted plan: the browser app and MCP endpoint run on Vercel. Both use the same facility permissions. The super-admin dashboard shown here is a synthetic preview.</small>
+</section>
+<div class="flow">
+<nav class="steps" id="steps" aria-label="Application flow steps"></nav>
+<section class="stage" aria-label="Selected step"><div class="progress" aria-hidden="true"><i></i></div>
+<div class="content" id="content" aria-live="polite"></div>
+<div class="controls"><button id="back">Back</button><button id="next">Next</button><button id="play">Play walkthrough</button></div>
+</section>
+</div></main>
+<script>
+const steps = [
+ ["Super-admin dashboard","Platform admin","Create the organization and assign access","Create or import organizations and facilities. Invite the organization owner and assign operators to the facilities they manage.",["Platform admin","Organization","Owner and facility assignments"],"Production admin access and audit history still need to be built."],
+ ["Owner overview","Organization owner","See the whole portfolio","Sign in and compare facilities. Open North Storage to see the same operational screen its operator sees. Return to the portfolio when done.",["Sign in","Organization overview","North Storage"],"Owner access stays within their organization."],
+ ["Bring data in","Organization owner","Review a facility import","Choose a facility, upload the CSV, resolve errors, and reconcile counts and balances before publishing.",["Upload","Validate and reconcile","Approve publication"],"CSV migration is planned for pilot preparation."],
+ ["Operator sign-in","Facility operator","Open the assigned facility","Accept the invitation and sign in. A North-only operator starts at North. An operator assigned several facilities can switch between them.",["Invitation","Sign in","Assigned facility"],"Facility permissions apply to navigation and direct links."],
+ ["Daily work","Facility operator","See what needs attention","Open units, tenants and leads from the facility workspace. See bookings, payments due today, and payments still unpaid as those data sources become available.",["Facility overview","Daily counts","Matching records"],"Bookings, leads and payment status require live data sources."],
+ ["Ask ChatGPT","Facility operator","Connect Storage Ops and ask","Use the Storage Ops app in ChatGPT. Sign in with the same staff account and ask, “How many units are vacant at North Storage?”",["Storage Ops in ChatGPT","Auth0 sign-in","Ask a question"],"The plan is one customer-facing plugin named Storage Ops."],
+ ["MCP server","MCP and PostgreSQL","Check who’s asking before reading records","MCP verifies the sign-in. PostgreSQL applies the operator’s organization and facility permissions before returning any records.",["MCP verifies identity","PostgreSQL checks access","Allowed data only"],"Restricted and unknown facilities get the same neutral response."],
+ ["Show the answer","ChatGPT","Return a plain-English reply","An authorized North lookup can return, “North Storage has 2 vacant units.” A restricted or unknown lookup gets, “I can’t provide that information.”",["Permitted result","ChatGPT reply","Operator sees the answer"],"Verify the complete journey once in the pilot environment."]
+];
+const nav = document.getElementById("steps");
+const content = document.getElementById("content");
+const back = document.getElementById("back");
+const next = document.getElementById("next");
+const play = document.getElementById("play");
+let current = 0;
+let timer;
+nav.innerHTML = steps.map(([label],i) => `<button type="button" data-step="${i}"><span>${i+1}.</span>${label}</button>`).join("");
+function stop() {
+  clearInterval(timer);
+  timer = undefined;
+  play.textContent = "Play walkthrough";
+}
+function show(index) {
+  current = index;
+  const [,role,title,desc,path,detail] = steps[index];
+  content.innerHTML = `<div class="enter"><div class="role">${role}</div><h2>${title}</h2><p>${desc}</p><div class="path">${path.map(label => `<span>${label}</span>`).join('<b aria-hidden="true">→</b>')}</div><p class="detail">${detail}</p></div>`;
+  document.querySelector(".progress").style.setProperty("--step",index+1);
+  [...nav.children].forEach((button,i) => {
+    if(i===index) button.setAttribute("aria-current","step");
+    else button.removeAttribute("aria-current");
+  });
+  back.disabled = index===0;
+  next.disabled = index===steps.length-1;
+}
+nav.addEventListener("click",e => {
+  const button = e.target.closest("[data-step]");
+  if(button) { stop(); show(Number(button.dataset.step)); }
+});
+back.addEventListener("click",() => {stop(); show(current-1);});
+next.addEventListener("click",() => {stop(); show(current+1);});
+play.addEventListener("click",() => {
+  if(timer) { stop(); return; }
+  if(current===steps.length-1) show(0);
+  play.textContent = "Pause walkthrough";
+  timer = setInterval(() => {
+    if(current===steps.length-1) stop();
+    else show(current+1);
+  },6500);
+});
+show(0);
+</script>
+</body>
+</html>

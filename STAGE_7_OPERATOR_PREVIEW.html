@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Ops | Operator workspace proposal</title>
+<style>
+:root{font:16px/1.5 system-ui;color:#182e2a;background:#f3f6f3}
+*{box-sizing:border-box}body{margin:0}a{color:#145c48}a:focus-visible{outline:3px solid #a15411;outline-offset:3px}
+.shell{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}
+aside{background:#123a34;color:white;padding:26px 18px}aside strong{font-size:22px}aside p{font-size:13px;color:#daebe3;margin:23px 0 6px}
+nav a{display:block;border-radius:8px;padding:8px 10px;color:#fff;text-decoration:none}nav a[aria-current]{background:#d9efe1;color:#123a34;font-weight:700}
+main{max-width:1200px;width:100%;padding:24px clamp(16px,4vw,52px)}
+header{border-bottom:1px solid #ccd9d1;padding-bottom:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,.muted{color:#466258}h1{font-size:clamp(30px,5vw,47px);line-height:1.12;margin:26px 0 6px}h2{font-size:21px;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:20px 0}
+.card,.panel{background:white;border:1px solid #d2ddd5;border-radius:12px;padding:16px}.card a{display:block}.card b{display:block;font-size:28px}.panel{margin:16px 0;overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left}th,td{border-bottom:1px solid #e0e8e2;padding:10px 8px;vertical-align:top}
+.status{border-left:5px solid #bf781f}.filters{background:#e5ede7;padding:10px;border-radius:7px;margin-bottom:12px}
+[hidden]{display:none!important}
+@media(max-width:660px){.shell{display:block}aside{padding:14px}nav a{display:inline-block}aside p{margin-top:10px}main{padding-top:12px}}
+</style>
+<div class="shell">
+<aside><strong>Storage Ops</strong><nav aria-label="Workspace pages">
+<p>Operations</p><a href="#overview" aria-current="page">Overview</a><a href="#facilities">Facilities</a><a href="#units">Units</a><a href="#leases">Tenants &amp; Leases</a><a href="#reports">Reports</a>
+<p>Administration</p><a href="#imports">Imports</a><a href="#team">Team &amp; Access</a>
+<p>Support</p><a href="#help">Help &amp; ChatGPT</a></nav></aside>
+<main>
+<header><strong>All authorized facilities</strong><small>Design review · Synthetic examples · Admin menu shown</small></header>
+<section id="overview"><h1>Overview</h1><p class="muted">Organization A · 3 facilities · Current snapshot</p>
+<div class="cards">
+<div class="card">Occupied<b>60%</b><a href="#reports">18 of 30 units</a></div>
+<div class="card">Vacant<b>8</b><a href="#units">View vacant units</a></div>
+<div class="card">Reserved<b>3</b><a href="#units">View unit statuses</a></div>
+<div class="card">Out of service<b>1</b><a href="#facilities">North Storage</a></div>
+</div>
+<div class="panel status"><h2>Needs attention</h2><p>North Storage · Unit 010 is out of service.</p><a href="#units">View affected unit</a></div>
+<div class="panel"><h2>Facility snapshot</h2><table><thead><tr><th>Facility</th><th>Occupied</th><th>Vacant</th></tr></thead><tbody>
+<tr><th><a href="#facilities">Central Storage</a></th><td>40% · 4 of 10</td><td>5</td></tr>
+<tr><th><a href="#facilities">North Storage</a></th><td>60% · 6 of 10</td><td>2</td></tr>
+<tr><th><a href="#facilities">South Storage</a></th><td>80% · 8 of 10</td><td>1</td></tr>
+</tbody></table></div></section>
+<section id="facilities" hidden><h1>Facilities</h1><p class="muted">Find a location and open its operating view.</p>
+<div class="panel"><h2>Central Storage</h2><p>10 total · 4 occupied · 5 vacant · 1 reserved · 0 out of service</p><a href="#units">Units</a> · <a href="#leases">Tenants &amp; Leases</a></div>
+<div class="panel"><h2>North Storage</h2><p>10 total · 6 occupied · 2 vacant · 1 reserved · 1 out of service</p></div>
+<div class="panel"><h2>South Storage</h2><p>10 total · 8 occupied · 1 vacant · 1 reserved · 0 out of service</p></div></section>
+<section id="units" hidden><h1>Units</h1><p class="muted">Find a unit and see its current status.</p>
+<div class="panel"><div class="filters">Planned controls · Unit number search · Facility · Status · Unit type</div>
+<table><thead><tr><th>Unit</th><th>Facility</th><th>Type</th><th>Status</th></tr></thead><tbody>
+<tr><th>001</th><td>Central Storage</td><td>Unspecified</td><td>Vacant</td></tr><tr><th>006</th><td>Central Storage</td><td>Unspecified</td><td>Occupied · <a href="#leases">View lease</a></td></tr><tr><th>010</th><td>North Storage</td><td>Unspecified</td><td>Out of service</td></tr>
+</tbody></table></div></section>
+<section id="leases" hidden><h1>Tenants &amp; Leases</h1><p class="muted">Find a tenant and the lease associated with a unit.</p>
+<div class="panel"><div class="filters">Planned controls · Tenant or unit search · Facility · Active / Ended</div>
+<table><thead><tr><th>Tenant</th><th>Facility / unit</th><th>Lease status</th><th>Dates</th></tr></thead><tbody><tr><th>Sample tenant</th><td>Central Storage / 006</td><td>Active</td><td>Jun 1, 2026 – May 31, 2027</td></tr><tr><th>Sample tenant</th><td>North Storage / 003</td><td>Active</td><td>Jul 1, 2026 · No end date recorded</td></tr></tbody></table></div></section>
+<section id="reports" hidden><h1>Reports</h1><p class="muted">Current snapshot · Organization A</p>
+<div class="panel"><h2>Occupancy by facility</h2><p>18 occupied of 30 total units across the three facilities (60%).</p><a href="#facilities">See facility totals</a></div>
+<div class="panel"><h2>Vacancy and unit status</h2><p>8 vacant, 3 reserved, and 1 out of service.</p><a href="#units">See the unit list</a></div>
+<div class="panel"><h2>Tenant and lease counts</h2><p>2 active tenants · 2 active leases · 0 ended leases</p><a href="#leases">See leases</a></div></section>
+<section id="imports" hidden><h1>Imports</h1><p class="muted">Administration · Authorized roles only · Stage 5 dependency</p>
+<div class="panel"><h2>Import history</h2><p>No imports in this example.</p><p>Proposed flow: Choose facility → Upload → Map columns → Resolve errors → Reconcile → Review and publish.</p><p>Review shows source rows, accepted and rejected rows, and count or balance differences before publication.</p></div></section>
+<section id="team" hidden><h1>Team &amp; Access</h1><p class="muted">Administration · Examples from Organization A</p>
+<div class="panel"><h2>Staff access</h2><table><thead><tr><th>Operator</th><th>Role</th><th>Facility scope</th></tr></thead><tbody><tr><th>Operator A</th><td>Read-only</td><td>Central, North, South</td></tr><tr><th>North manager</th><td>Facility manager</td><td>North only</td></tr></tbody></table><p>Proposed invitation review shows email, role, and assigned facilities before sending.</p></div></section>
+<section id="help" hidden><h1>Help &amp; ChatGPT</h1><div class="panel"><h2>Get your first answer</h2><ol><li>Open your provisioned Storage Ops app in ChatGPT.</li><li>Sign in with your authorized Storage Ops account.</li><li>Ask a question about an assigned facility.</li></ol><p>Example: “Which units are vacant at Central Storage?”</p></div><div class="panel"><h2>Connection help</h2><p>Check which account you signed in with and whether the facility is assigned to you.</p></div></section>
+</main></div>
+<script>
+const pages = Array.from(document.querySelectorAll("main section"));
+const menuLinks = Array.from(document.querySelectorAll("nav a"));
+function showPage() {
+  const id = location.hash.slice(1);
+  const active = pages.find(page => page.id === id) || pages[0];
+  for (const page of pages) page.hidden = page !== active;
+  for (const link of menuLinks) {
+    if (link.hash === "#" + active.id) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("hashchange", showPage);
+showPage();
+</script>
+</html>

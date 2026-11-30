@@ -1,0 +1,760 @@
+{
+  "organizations": [
+    {
+      "id": "org-a",
+      "name": "Organization A"
+    },
+    {
+      "id": "org-b",
+      "name": "Organization B"
+    }
+  ],
+  "memberships": [
+    {
+      "operator_id": "operator-a",
+      "organization_id": "org-a",
+      "role": "read_only"
+    },
+    {
+      "operator_id": "operator-b",
+      "organization_id": "org-b",
+      "role": "read_only"
+    },
+    {
+      "operator_id": "manager-north",
+      "organization_id": "org-a",
+      "role": "facility_manager"
+    }
+  ],
+  "facilities": [
+    {
+      "id": "north",
+      "organization_id": "org-a",
+      "name": "North Storage"
+    },
+    {
+      "id": "central",
+      "organization_id": "org-a",
+      "name": "Central Storage"
+    },
+    {
+      "id": "south",
+      "organization_id": "org-a",
+      "name": "South Storage"
+    },
+    {
+      "id": "west",
+      "organization_id": "org-b",
+      "name": "West Storage"
+    }
+  ],
+  "units": [
+    {
+      "facility_id": "north",
+      "unit_number": "001",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "north",
+      "unit_number": "002",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "north",
+      "unit_number": "003",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "north",
+      "unit_number": "004",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "north",
+      "unit_number": "005",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "north",
+      "unit_number": "006",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "north",
+      "unit_number": "007",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "north",
+      "unit_number": "008",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "north",
+      "unit_number": "009",
+      "status": "reserved"
+    },
+    {
+      "facility_id": "north",
+      "unit_number": "010",
+      "status": "out_of_service"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "001",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "002",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "003",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "004",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "005",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "006",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "007",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "008",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "009",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "central",
+      "unit_number": "010",
+      "status": "reserved"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "001",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "002",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "003",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "004",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "005",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "006",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "007",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "008",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "009",
+      "status": "occupied"
+    },
+    {
+      "facility_id": "south",
+      "unit_number": "010",
+      "status": "reserved"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "001",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "002",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "003",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "004",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "005",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "006",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "007",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "008",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "009",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "010",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "011",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "012",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "013",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "014",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "015",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "016",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "017",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "018",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "019",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "020",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "021",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "022",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "023",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "024",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "025",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "026",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "027",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "028",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "029",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "030",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "031",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "032",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "033",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "034",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "035",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "036",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "037",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "038",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "039",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "040",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "041",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "042",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "043",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "044",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "045",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "046",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "047",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "048",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "049",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "050",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "051",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "052",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "053",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "054",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "055",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "056",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "057",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "058",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "059",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "060",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "061",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "062",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "063",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "064",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "065",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "066",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "067",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "068",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "069",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "070",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "071",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "072",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "073",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "074",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "075",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "076",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "077",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "078",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "079",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "080",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "081",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "082",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "083",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "084",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "085",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "086",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "087",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "088",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "089",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "090",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "091",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "092",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "093",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "094",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "095",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "096",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "097",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "098",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "099",
+      "status": "vacant"
+    },
+    {
+      "facility_id": "west",
+      "unit_number": "100",
+      "status": "occupied"
+    }
+  ],
+  "facility_assignments": [
+    {
+      "operator_id": "manager-north",
+      "organization_id": "org-a",
+      "facility_id": "north"
+    }
+  ],
+  "tenants": [
+    {
+      "id": "avery",
+      "organization_id": "org-a",
+      "name": "Avery Example"
+    },
+    {
+      "id": "morgan",
+      "organization_id": "org-a",
+      "name": "Morgan Example"
+    },
+    {
+      "id": "riley",
+      "organization_id": "org-b",
+      "name": "Riley Example"
+    }
+  ],
+  "leases": [
+    {
+      "facility_id": "central",
+      "id": "central-lease-1",
+      "organization_id": "org-a",
+      "tenant_id": "avery",
+      "unit_number": "006",
+      "starts_on": "2026-06-01",
+      "ends_on": "2027-05-31",
+      "status": "active",
+      "balance_cents": 12550,
+      "balance_source": "Synthetic ledger extract",
+      "balance_as_of": "2026-11-01"
+    },
+    {
+      "facility_id": "north",
+      "id": "north-lease-1",
+      "organization_id": "org-a",
+      "tenant_id": "morgan",
+      "unit_number": "003",
+      "starts_on": "2026-07-01",
+      "status": "active"
+    },
+    {
+      "facility_id": "west",
+      "id": "west-lease-1",
+      "organization_id": "org-b",
+      "tenant_id": "riley",
+      "unit_number": "100",
+      "starts_on": "2026-08-01",
+      "status": "active"
+    }
+  ]
+}

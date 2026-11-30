@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { test } from 'node:test';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { Pool } from 'pg';
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { createOAuthIdentity, occupancyScope, staffOperatorId } from '../src/oauth.ts';
+import { seed } from '../src/seed.ts';
+import { createServer, hasReportingMembership } from '../src/server.ts';
+
+test('seed and MCP responses respect organization boundaries', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_ADMIN_URL && process.env.DATABASE_URL,
+    'Run scripts/test-local.sh or configure an isolated synthetic test database.');
+  const admin = new Pool({ connectionString: process.env.TEST_DATABASE_ADMIN_URL });
+  const reader = new Pool({ connectionString: process.env.DATABASE_URL });
+  t.after(async () => { await Promise.all([admin.end(), reader.end()]); });
+
+  await seed(admin);
+  await seed(admin);
+  const counts = await admin.query(`SELECT
+    (SELECT count(*) FROM occupancy.organizations)::int AS organizations,
+    (SELECT count(*) FROM occupancy.facilities)::int AS facilities,
+    (SELECT count(*) FROM occupancy.units)::int AS units,
+    (SELECT count(*) FROM occupancy.memberships)::int AS memberships`);
+  assert.deepEqual(counts.rows, [{ organizations: 2, facilities: 4, units: 130, memberships: 3 }]);
+  assert.deepEqual((await reader.query('SELECT * FROM occupancy.units')).rows, []);
+
+  const issuer = 'https://signin.example.test/';
+  const invitedOperator = staffOperatorId(new URL(issuer), 'invited-staff');
+  await admin.query("INSERT INTO occupancy.memberships (operator_id, organization_id, role, access_scope) SELECT $1, organization_id, role, access_scope FROM occupancy.memberships WHERE operator_id = 'operator-b'", [invitedOperator]);
+  const resource = 'https://storage.example.test/mcp';
+  const { privateKey, publicKey } = await generateKeyPair('RS256');
+  const oauth = createOAuthIdentity({
+    issuer, resource,
+    keys: createLocalJWKSet({ keys: [await exportJWK(publicKey)] }),
+    operatorsBySubject: new Map([['account-a', 'operator-a'], ['account-manager', 'manager-north']]),
+    resolveStaff: operator => hasReportingMembership(reader, operator),
+  });
+  const server = createServer(reader, oauth.authenticate, oauth.protectedResource);
+  server.listen(0, '127.0.0.1');
+  t.after(() => { server.close(); });
+  await once(server, 'listening');
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  const url = new URL(`http://127.0.0.1:${address.port}/mcp`);
+
+  async function connect(subject: string) {
+    const token = await new SignJWT({ scope: occupancyScope }).setProtectedHeader({ alg: 'RS256' })
+      .setIssuer(issuer).setAudience(resource).setSubject(subject).setExpirationTime('5m').sign(privateKey);
+    const client = new Client({ name: 'occupancy-test', version: '1.0.0' });
+    t.after(() => client.close());
+    await client.connect(new StreamableHTTPClientTransport(url, {
+      requestInit: { headers: { Authorization: `Bearer ${token}` } },
+    }));
+    return client;
+  }
+
+  const a = await connect('account-a');
+  const b = await connect('invited-staff');
+  const manager = await connect('account-manager');
+  await assert.rejects(connect('uninvited-staff'), { code: 401 });
+  const invoke = async (client: Client, args = {}, tool = 'get_occupancy_summary') => {
+    const result = await client.callTool({ name: tool, arguments: args });
+    assert.equal(result.isError, undefined);
+    return result.structuredContent;
+  };
+
+  assert.deepEqual((await a.listTools()).tools.map(({ name }) => name), [
+    'get_occupancy_summary', 'get_facility_status', 'list_vacant_units', 'get_tenant_lease_summary',
+  ]);
+  assert.deepEqual(await invoke(a, { facility_id: 'central' }, 'get_facility_status'), {
+    facility: { facility_id: 'central', name: 'Central Storage', total_units: 10, vacant: 5, occupied: 4, reserved: 1, out_of_service: 0 },
+  });
+  assert.deepEqual(await invoke(a, { facility_id: 'central' }, 'list_vacant_units'), {
+    facility: { facility_id: 'central', name: 'Central Storage' },
+    page: 1, next_page: null,
+    units: ['001', '002', '003', '004', '005'].map(unit_number => ({ unit_number, unit_type: null })),
+  });
+  const westPage = await invoke(b, { facility_id: 'west' }, 'list_vacant_units') as { units: unknown[]; next_page: number };
+  assert.equal(westPage.units.length, 50);
+  assert.equal(westPage.next_page, 2);
+  const westLast = await invoke(b, { facility_id: 'west', page: 2 }, 'list_vacant_units') as { units: unknown[]; next_page: null };
+  assert.equal(westLast.units.length, 49);
+  assert.equal(westLast.next_page, null);
+  const centralLeases = await invoke(a, { facility_id: 'central', ending_by: '2027-05-31' }, 'get_tenant_lease_summary');
+  assert.deepEqual(centralLeases, { facility: {
+    facility_id: 'central', name: 'Central Storage', active_tenants: 1,
+    active_leases: 1, ended_leases: 0, active_leases_ending_by: 1, ending_by: '2027-05-31',
+  } });
+  assert.doesNotMatch(JSON.stringify(centralLeases), /Avery Example/);
+  for (const tool of ['get_facility_status', 'list_vacant_units', 'get_tenant_lease_summary']) {
+    const hidden = await invoke(a, { facility_id: 'west' }, tool);
+    assert.deepEqual(hidden, await invoke(a, { facility_id: 'unknown' }, tool));
+    assert.deepEqual(hidden, await invoke(manager, { facility_id: 'central' }, tool));
+    assert.notDeepEqual(hidden, await invoke(manager, { facility_id: 'north' }, tool));
+  }
+  assert.deepEqual(await invoke(a), { facilities: [
+    { facility_id: 'central', name: 'Central Storage', vacant_units: 5 },
+    { facility_id: 'north', name: 'North Storage', vacant_units: 2 },
+    { facility_id: 'south', name: 'South Storage', vacant_units: 1 },
+  ] });
+  assert.deepEqual(await invoke(a, { facility_id: 'west' }), { facilities: [] });
+  assert.deepEqual(await invoke(b), { facilities: [
+    { facility_id: 'west', name: 'West Storage', vacant_units: 99 },
+  ] });
+  assert.deepEqual(await invoke(a, { facility_id: 'west' }), { facilities: [] });
+
+  const refusal = "I can't provide that information.";
+  assert.ok(a.getInstructions()?.includes(refusal));
+  assert.ok(a.getInstructions()?.includes("Use plain conversational English."));
+  for (const { name, description } of (await a.listTools()).tools) {
+    assert.ok(description?.includes(refusal));
+    const lookup = (facility_id: string) => a.callTool({ name, arguments: { facility_id } });
+    const restricted = await lookup('west');
+    const unknown = await lookup('unknown');
+    assert.deepEqual(restricted, unknown);
+    assert.deepEqual(restricted.content, [{ type: 'text', text: refusal }]);
+    const allowed = await lookup('central');
+    assert.notDeepEqual(allowed.content, restricted.content);
+  }
+
+  const unauthenticatedHeaders: HeadersInit[] = [{}, { Authorization: 'Bearer invalid' }];
+  for (const headers of unauthenticatedHeaders) {
+    const response = await fetch(url, { method: 'POST', headers });
+    assert.equal(response.status, 401);
+  }
+});

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage Ops · Role workspaces</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#182423;background:#ecf0ed;--ink:#182423;--muted:#52645e;--line:#dce5df;--green:#12584b;--light:#e8f4ee}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select{cursor:pointer}a{color:var(--green)}:focus-visible{outline:3px solid #aa631a;outline-offset:3px}
+.shell{max-width:1510px;margin:20px auto;background:#f6f8f6;border:1px solid #dbe4dd;border-radius:19px;overflow:clip;min-height:calc(100vh - 40px);display:grid;grid-template-columns:206px minmax(0,1fr)}
+aside{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px;gap:18px}.brand{display:flex;align-items:center;gap:10px;margin:0 5px;font-size:19px;letter-spacing:-.04em}.mark{display:grid;place-items:center;width:34px;height:34px;background:var(--green);color:white;border-radius:10px}.nav{display:grid;gap:4px}.nav button{background:transparent;color:var(--ink);text-align:left;border:0;padding:10px 12px;border-radius:8px}.nav button[aria-current]{background:var(--green);color:white}.nav button:hover:not([aria-current]){background:var(--light)}
+.account{margin-top:auto;border-top:1px solid var(--line);padding:14px 5px 0;display:flex;gap:8px;align-items:center}.avatar{display:grid;place-items:center;background:#dcece1;color:#174d3d;border-radius:50%;width:34px;height:34px;flex:none;font-weight:750}.account small,.muted,small{color:var(--muted)}.account small{display:block}
+header{min-height:62px;background:#fff;border-bottom:1px solid var(--line);padding:10px clamp(13px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header label{display:flex;align-items:center;gap:8px}.scope{font-weight:700}
+main{padding:23px clamp(13px,3vw,32px)}h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.05em;line-height:1.13}h2{font-size:17px;letter-spacing:-.025em}.pagehead{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap;margin-bottom:18px}.pagehead p{color:var(--muted);margin-top:5px}.back{margin-bottom:10px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px;margin-bottom:15px}.metric,.panel{background:white;border:1px solid var(--line);border-radius:13px}.metric{padding:13px;text-align:left;color:var(--ink);min-height:83px}.metric strong{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.25}.metric.primary{background:linear-gradient(125deg,#226959,#124d43);color:white}.metric.primary small{color:#ecf9ee}.metric:hover,.facility:hover{border-color:#5f9887}
+.grid{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:13px;margin-bottom:14px}.panel{min-width:0;padding:15px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}.facility{background:#fff;border:1px solid var(--line);padding:12px;display:grid;text-align:left;width:100%;border-radius:10px;color:var(--ink);gap:5px}.facility+.facility{margin-top:8px}.bar{height:7px;border-radius:20px;background:#e7eee9;overflow:hidden}.bar i{height:100%;display:block;background:#4a9c80;border-radius:20px}
+.tablebox{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:9px 7px;border-bottom:1px solid #e7ede9}thead{color:var(--muted);background:#f3f6f3;font-size:.83rem}tbody tr:last-child td{border-bottom:0}.pill{display:inline-block;background:#e7f3eb;color:#1c5747;padding:3px 7px;border-radius:6px;font-size:.8rem;white-space:nowrap}.pill.attn{background:#fff0d9;color:#75440a}
+button.action{border:0;background:var(--green);color:white;border-radius:7px;padding:7px 11px}button.secondary,select,input{border:1px solid #a8bdb2;background:white;color:var(--ink);border-radius:7px;padding:6px 8px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.stack{display:grid;gap:8px}.stack label{display:grid;gap:3px}.notice{padding:10px 12px;background:var(--light);border-radius:8px;margin-bottom:10px}.exception{background:#fff7e9;padding:10px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+@media(max-width:850px){.shell{margin:0;border:0;border-radius:0;grid-template-columns:155px minmax(0,1fr)}.grid{grid-template-columns:1fr}}@media(max-width:610px){.shell{display:block}aside{padding:9px 12px;gap:6px}aside .account{display:none}.nav{display:flex;flex-wrap:wrap}.nav button{padding:5px 8px}main{padding-top:16px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="shell"><aside><strong class="brand"><span class="mark" aria-hidden="true">▥</span>Storage Ops</strong><nav class="nav" id="nav" aria-label="Workspace"></nav><div class="account" id="account"></div></aside>
+<div><header><div class="scope" id="scope"></div><div class="row"><label>Preview account <select id="role"><option value="owner">Morgan · Organization owner</option><option value="operator">Jordan · Facility operator</option><option value="admin">Alex · Platform admin</option></select></label></div></header><main id="main"></main></div></div>
+<script>
+const accounts = {owner:["Morgan Ellis","Organization owner","ME"],operator:["Jordan Lee","Facility operator","JL"],admin:["Alex Rivera","Platform admin","AR"]};
+const orgs = [{id:1,name:"Organization A",owner:"Morgan Ellis"}];
+const sites = [
+  {id:1,org:1,name:"Central Storage",vacant:5,occupied:4,reserved:1,blocked:0,booking:[["Taylor Reed","010","Confirmed"]],leads:[["Robin Lane","5 × 10","New"]],tenants:[["Avery Example","006","Paid today"]]},
+  {id:2,org:1,name:"North Storage",vacant:2,occupied:6,reserved:1,blocked:1,booking:[["Jamie Porter","009","Confirmed"]],leads:[["Casey Wright","10 × 10","New"],["Devon Patel","5 × 10","Follow up"]],tenants:[["Sam Example","003","Due today · Unpaid"]]},
+  {id:3,org:1,name:"South Storage",vacant:1,occupied:8,reserved:1,blocked:0,booking:[],leads:[],tenants:[]}
+];
+const assignments=[{name:"Jordan Lee",site:2},{name:"Jordan Lee",site:1}];
+const roles=document.getElementById("role"), main=document.getElementById("main");
+let role="owner", page="Overview", siteId=null, filter="", message="";
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const siteList=()=>role==="operator"?sites.filter(s=>assignments.some(a=>a.name===accounts.operator[0]&&a.site===s.id)):sites.filter(s=>s.org===1);
+const total=s=>s.vacant+s.occupied+s.reserved+s.blocked;
+const rate=s=>total(s)?Math.round(100*s.occupied/total(s)):0;
+const due=s=>s.tenants.filter(t=>t[2].includes("today"));
+const unpaid=s=>s.tenants.filter(t=>t[2]==="Due today · Unpaid");
+const btn=(text,cmd,style="secondary")=>`<button type="button" class="${style}" data-go="${esc(cmd)}">${esc(text)}</button>`;
+const intro=(title,sub,action="")=>`<div class="pagehead"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>${action}</div>`;
+const panel=(title,content)=>`<section class="panel"><div class="panel-head"><h2>${esc(title)}</h2></div>${content}</section>`;
+const table=(heads,rows)=>rows.length?`<div class="tablebox"><table><thead><tr>${heads.map(h=>`<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:'<p class="muted">No records to show.</p>';
+const metric=(label,value,cmd,primary=false)=>`<button type="button" class="metric ${primary?"primary":""}" data-go="${cmd}"><small>${label}</small><strong>${value}</strong></button>`;
+function setRole(next){role=next;page=next==="admin"?"Organizations":"Overview";siteId=next==="operator"?(siteList().find(s=>s.id===2)||siteList()[0])?.id:null;filter="";message="";render();}
+function portfolio(){
+ const list=siteList();
+ const count=key=>list.reduce((sum,s)=>sum+s[key],0);
+ const capacity=list.reduce((sum,s)=>sum+total(s),0);
+ const rows=list.map(s=>`<button type="button" class="facility" data-go="site:${s.id}"><strong>${esc(s.name)} ↗</strong><small>${s.occupied} of ${total(s)} occupied · ${s.vacant} vacant · ${unpaid(s).length} unpaid today</small><span class="bar" aria-hidden="true"><i style="width:${rate(s)}%"></i></span></button>`).join("");
+ return intro("Good morning, Morgan","Organization A · Portfolio overview",btn("Import CSV","Import CSV","action"))+
+ `<div class="metrics">${metric("Facilities",list.length,"facilities",true)}${metric("Occupied units",count("occupied")+" / "+capacity,"facilities")}${metric("Vacant units",count("vacant"),"facilities")}${metric("Out of service",count("blocked"),"facilities")}</div><div class="grid"><div id="facilities">${panel("Your facilities",rows)}</div>${panel("Needs attention",list.filter(s=>s.blocked||unpaid(s).length).map(s=>`<div class="exception"><div><strong>${esc(s.name)}</strong><br><small>${s.blocked} out of service · ${unpaid(s).length} unpaid today</small></div>${btn("Open facility","site:"+s.id)}</div>`).join("")||"<p>No exceptions.</p>")}</div>`;
+}
+function operations(s){
+ const back=role==="owner"?`<div class="back">${btn("← Organization overview","portfolio")}</div>`:"";
+ if(!s)return intro("No facility assigned","Ask your platform administrator to assign a facility.");
+ const actions=role==="operator"&&siteList().length>1?`<label>Facility <select id="site-select">${siteList().map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`:"";
+ if(page==="Overview")return back+intro(s.name,accounts[role][1]+" · Facility overview",actions)+
+ `<div class="metrics">${metric("Vacant units",s.vacant,"Units:Vacant",true)}${metric("Bookings",s.booking.length,"Bookings")}${metric("Leads",s.leads.length,"Leads")}${metric("Active tenants",s.tenants.length,"Tenants")}${metric("Due today",due(s).length,"Tenants:Due")}${metric("Unpaid today",unpaid(s).length,"Tenants:Unpaid")}</div>
+ <div class="grid">${panel("Unit availability",`<p><strong>${rate(s)}%</strong> occupied · ${s.occupied} of ${total(s)} units</p><div class="bar"><i style="width:${rate(s)}%"></i></div><p class="muted">${s.vacant} vacant · ${s.reserved} reserved · ${s.blocked} out of service</p>`)}
+ ${panel("Needs attention",(s.blocked?`<div class="exception">Unit 010 · Out of service ${btn("View unit","Units:Out of service")}</div>`:"")+(unpaid(s).length?`<div class="exception">${unpaid(s).length} payment due today, unpaid ${btn("View tenants","Tenants:Unpaid")}</div>`:"")||"<p>No exceptions.</p>")}</div>
+ ${panel("Bookings",table(["Customer","Unit","Status"],s.booking))}`;
+ const statuses=[...Array(s.vacant).fill("Vacant"),...Array(s.occupied).fill("Occupied"),...Array(s.reserved).fill("Reserved"),...Array(s.blocked).fill("Out of service")];
+ let rows,heads;
+ if(page==="Units"){heads=["Unit","Status"];rows=statuses.map((status,i)=>[String(i+1).padStart(3,"0"),status]).filter(r=>!filter||r[1]===filter);}
+ if(page==="Tenants"){heads=["Tenant","Unit","Payment status"];rows=filter==="Unpaid"?unpaid(s):filter==="Due"?due(s):s.tenants;}
+ if(page==="Leads"){heads=["Inquiry from","Unit interest","Follow-up"];rows=s.leads;}
+ if(page==="Bookings"){heads=["Customer","Unit","Status"];rows=s.booking;}
+ return back+intro(page,s.name+(filter?" · "+filter:""),actions)+panel(page, (filter?`<div class="row">${btn("Clear filter",page)}</div>`:"")+table(heads,rows));
+}
+function imports(){
+ return intro("Import CSV","Organization A · Review a file before onboarding a facility",btn("← Organization overview","portfolio"))+
+ panel("Choose your CSV",`<form id="csv" class="stack"><label>Facility name<input required name="facility"></label><label>CSV file<input required name="file" type="file" accept=".csv,text/csv"></label><div><button class="action">Preview file</button></div></form><div id="csv-result" role="status"></div>`);
+}
+function admin(){
+ let content="";
+ if(page==="Organizations")content=panel("Organizations",table(["Organization","Owner"],orgs.map(o=>[o.name,o.owner||"Unassigned"]))+
+ '<form class="stack" id="org"><label>Organization name<input name="name" required></label><div><button class="action">Create organization</button></div></form>'+
+ '<form class="stack" id="org-import"><label>Import organizations CSV (one name column)<input name="file" type="file" required accept=".csv,text/csv"></label><div><button class="action">Import demo organizations</button></div></form>');
+ const options=orgs.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join("");
+ if(page==="Facilities")content=panel("Facilities",table(["Facility","Organization"],sites.map(s=>[s.name,orgs.find(o=>o.id===s.org)?.name||""]))+
+ `<form class="stack" id="facility"><label>Organization<select name="org">${options}</select></label><label>Facility name<input name="name" required></label><div><button class="action">Create facility</button></div></form>
+ <form class="stack" id="facility-import"><label>Organization<select name="org">${options}</select></label><label>Import facilities CSV (one name column)<input name="file" type="file" required accept=".csv,text/csv"></label><div><button class="action">Import demo facilities</button></div></form>`);
+ if(page==="Owners & access")content=panel("Organization owners and operator assignments",table(["Operator","Facility"],assignments.map(a=>[a.name,sites.find(s=>s.id===a.site)?.name||""]))+
+ `<form class="stack" id="owner"><label>Organization<select name="org">${options}</select></label><label>Owner name<input name="name" required></label><div><button class="action">Set organization owner</button></div></form>
+ <form class="stack" id="assignment"><label>Facility<select name="site">${sites.map(s=>`<option value="${s.id}">${esc(orgs.find(o=>o.id===s.org)?.name)} / ${esc(s.name)}</option>`).join("")}</select></label><label>Operator<select name="name"><option>Jordan Lee</option></select></label><div><button class="action">Assign operator</button></div></form>`);
+ return intro(page,"Platform administration · Provisioning demo")+(message?`<p class="notice" role="status">${esc(message)}</p>`:"")+content;
+}
+function render(){
+ const [name,label,initials]=accounts[role];
+ document.getElementById("account").innerHTML=`<span class="avatar">${initials}</span><div><strong>${name}</strong><small>${label}</small></div>`;
+ const site=siteList().find(s=>s.id===siteId);
+ document.getElementById("scope").textContent=role==="admin"?"Platform administration":site?.name||"Organization A";
+ const pages=role==="admin"?["Organizations","Facilities","Owners & access"]:role==="owner"&&!site?["Overview","Import CSV"]:["Overview","Units","Tenants","Leads"];
+ document.getElementById("nav").innerHTML=pages.map(p=>`<button type="button" data-go="${esc(p)}" ${page===p?'aria-current="page"':""}>${esc(p)}</button>`).join("");
+ main.innerHTML=role==="admin"?admin():role==="owner"&&!site?(page==="Import CSV"?imports():portfolio()):operations(site);
+}
+function newOrg(name){orgs.push({id:orgs.length+1,name,owner:""});}
+function newSite(org,name){sites.push({id:sites.length+1,org,name,vacant:0,occupied:0,reserved:0,blocked:0,booking:[],leads:[],tenants:[]});}
+function singleColumn(text){
+ const [head,...lines]=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+ if(head.trim().toLowerCase()!=="name"||!lines.length||lines.some(x=>!x.trim()||/[",]/.test(x)))throw Error("Use a single name column and one unquoted name per row.");
+ return lines.map(x=>x.trim());
+}
+roles.addEventListener("change",()=>setRole(roles.value));
+main.addEventListener("change",e=>{if(e.target.id==="site-select"){siteId=Number(e.target.value);filter="";render();}});
+document.addEventListener("click",e=>{
+ const control=e.target.closest("[data-go]");
+ if(!control)return;
+ const [cmd,arg]=control.dataset.go.split(":");
+ if(cmd==="facilities"){document.getElementById("facilities")?.scrollIntoView({block:"nearest"});return;}
+ if(cmd==="site"){if(!siteList().some(s=>s.id===Number(arg)))return;siteId=Number(arg);page="Overview";}
+ else if(cmd==="portfolio"){siteId=null;page="Overview";}
+ else page=cmd;
+ filter=cmd==="site"?"":arg||"";message="";render();
+});
+main.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.target,id=form.id,d=new FormData(form);
+ const name=String(d.get("name")||"").trim(), org=Number(d.get("org"));
+ if(id==="csv"){
+   const file=d.get("file"), output=document.getElementById("csv-result");
+   if(!file.size||!file.name.toLowerCase().endsWith(".csv")){output.textContent="Choose a non-empty CSV file.";return;}
+   output.textContent=`Preview · ${file.name} → ${String(d.get("facility")).trim()}. Production mapping, reconciliation, and publication are pending.`;return;
+ }
+ if(role!=="admin")return;
+ try{
+   if(id==="org"&&name)newOrg(name);
+   if(id==="facility"&&name)newSite(org,name);
+   if(id==="owner"&&name)orgs.find(o=>o.id===org).owner=name;
+   if(id==="assignment"&&!assignments.some(a=>a.name===name&&a.site===Number(d.get("site"))))assignments.push({name,site:Number(d.get("site"))});
+   if(id.endsWith("-import")){
+     const names=singleColumn(await d.get("file").text());
+     if(role!=="admin")return;
+     for(const item of names)id==="org-import"?newOrg(item):newSite(org,item);
+   }
+   message="Saved for this demo session.";
+ }catch(error){message=error.message;}
+ render();
+});
+const initialRole = location.hash === "#admin" ? "admin" : "owner";
+roles.value = initialRole;
+setRole(initialRole);
+</script>
+</body>
+</html>
