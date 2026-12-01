@@ -16,12 +16,14 @@ export function hasReportingMembership(pool: Pool, operator: string) {
   });
 }
 
+export const metadataPath = '/.well-known/oauth-protected-resource/mcp';
+
 export function createServer(
   pool: Pool,
   authenticate: (token: string) => Promise<string | undefined>,
   protectedResource?: ReturnType<typeof createOAuthIdentity>['protectedResource'],
+  publicOrigin?: string,
 ) {
-  const metadataPath = '/.well-known/oauth-protected-resource/mcp';
   return createHttpServer(async (request, response) => {
     if (protectedResource && request.method === 'GET' && request.url === metadataPath) {
       response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(protectedResource));
@@ -37,7 +39,7 @@ export function createServer(
     if (!operator) {
       // The tunnel fetches metadata from the loopback listener, then rewrites the URL for ChatGPT.
       const challenge = protectedResource
-        ? `Bearer resource_metadata="http://127.0.0.1:${request.socket.localPort}${metadataPath}", scope="${occupancyScope}"`
+        ? `Bearer resource_metadata="${publicOrigin ?? `http://127.0.0.1:${request.socket.localPort}`}${metadataPath}", scope="${occupancyScope}"`
         : 'Bearer';
       response.writeHead(401, { 'WWW-Authenticate': challenge }).end();
       return;
@@ -102,11 +104,11 @@ export function createServer(
   });
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+export function createConfiguredMcp(pool: Pool, publicOrigin?: string) {
   const {
-    DATABASE_URL, OAUTH_ISSUER, OAUTH_RESOURCE, OAUTH_OPERATOR_A_SUBJECT, OAUTH_OPERATOR_B_SUBJECT, OAUTH_MANAGER_SUBJECT,
+    OAUTH_ISSUER, OAUTH_RESOURCE, OAUTH_OPERATOR_A_SUBJECT, OAUTH_OPERATOR_B_SUBJECT, OAUTH_MANAGER_SUBJECT,
   } = process.env;
-  if (!DATABASE_URL || !OAUTH_ISSUER || !OAUTH_RESOURCE || !OAUTH_OPERATOR_A_SUBJECT
+  if (!OAUTH_ISSUER || !OAUTH_RESOURCE || !OAUTH_OPERATOR_A_SUBJECT
     || !OAUTH_OPERATOR_B_SUBJECT || OAUTH_OPERATOR_A_SUBJECT === OAUTH_OPERATOR_B_SUBJECT) {
     throw new Error('Set the database URL, OAuth issuer, MCP resource URL, and distinct test account subjects.');
   }
@@ -116,7 +118,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     || resource.username || resource.password) {
     throw new Error('Configure an HTTPS issuer and a valid HTTPS OAuth resource identifier.');
   }
-  const pool = new Pool({ connectionString: DATABASE_URL });
   const operatorsBySubject = new Map([
     [OAUTH_OPERATOR_A_SUBJECT, 'operator-a'], [OAUTH_OPERATOR_B_SUBJECT, 'operator-b'],
   ]);
@@ -131,6 +132,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     operatorsBySubject,
     resolveStaff: operator => hasReportingMembership(pool, operator),
   });
-  createServer(pool, oauth.authenticate, oauth.protectedResource)
-    .listen(8787, '127.0.0.1', () => console.log('Local MCP endpoint: http://127.0.0.1:8787/mcp'));
+  if (publicOrigin && resource.href !== publicOrigin + '/mcp') {
+    throw new Error('The hosted OAuth resource must match the public MCP URL.');
+  }
+  return createServer(pool, oauth.authenticate, oauth.protectedResource, publicOrigin);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL to the restricted database connection.');
+  createConfiguredMcp(new Pool({ connectionString: process.env.DATABASE_URL })).listen(8787, '127.0.0.1', () => console.log('Local MCP endpoint: http://127.0.0.1:8787/mcp'));
 }

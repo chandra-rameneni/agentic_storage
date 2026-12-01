@@ -105,7 +105,9 @@ The [MVP completion checklist](PILOT_DEPLOYMENT.md#mvp-completion-checklist) def
 - [ ] Register the real platform administrator in the hosted environment. Connect platform-admin CSV imports to the Stage 5 workflow and rehearse the live invitations.
 - [x] Fix the TypeScript API compatibility issue shown in the first Vercel import. TypeScript 5.9.3 read the repo configuration and all five local integration tests passed. Hosted build verification remains open.
 - [x] Store browser sign-in attempts and sessions in PostgreSQL when the setup connection is configured. Local tests passed across two independent browser app instances, including one-time callbacks and logout.
-- [ ] Add Vercel request handlers and verify HTTPS discovery and authentication on an approved hosting plan.
+- [x] Add the root Vercel Node entry point for browser and MCP. Local HTTP checks passed for browser sign-in, stylesheet, canonical host, and the public MCP discovery URL.
+- [x] Clear the reported npm dependency advisory. The audit reported zero vulnerabilities after updating the affected version in the lockfile.
+- [ ] Configure and verify the deployment on Vercel with Supabase and Auth0, including live HTTPS discovery and sign-in.
 
 - [ ] Verify a live ChatGPT connection with a confirmed Operator B sign-in. The same West lookup returns 99 vacancies for B and no facility data for A.
 - [x] Verify the organization-owner export through the browser route on synthetic data. The JSON included facilities, unit types, units, tenants and leases. Viewer, manager, other-organization and signed-out checks passed.

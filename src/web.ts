@@ -30,13 +30,15 @@ export function createDemoApp(pool: Pool, setupPool?: Pool, inviteOrigin?: strin
   return createWebApp(pool, undefined, setupPool, inviteOrigin);
 }
 
-export function createWebApp(pool: Pool, auth?: ReturnType<typeof createWebAuth>, setupPool?: Pool, inviteOrigin?: string) {
+export function createWebApp(pool: Pool, auth?: ReturnType<typeof createWebAuth>, setupPool?: Pool, inviteOrigin?: string, publicOrigin?: string) {
   const secret = randomBytes(32);
   const sign = (session: string) => createHmac('sha256', secret).update(session).digest('hex');
 
   return createServer(async (request, response) => {
     const port = request.socket.localPort;
-    if (request.headers.host !== `127.0.0.1:${port}` && request.headers.host !== `localhost:${port}`) {
+    const allowedHost = publicOrigin ? request.headers.host === new URL(publicOrigin).host
+      : request.headers.host === `127.0.0.1:${port}` || request.headers.host === `localhost:${port}`;
+    if (!allowedHost) {
       response.writeHead(400).end();
       return;
     }
@@ -123,7 +125,7 @@ ${notice}<a class="sign-in" href="/login">Sign in</a></section>`));
 
     try {
       if (adminRoute) {
-        await handleAdmin(setupPool, identity.operator, request, response, page);
+        await handleAdmin(setupPool, identity.operator, request, response, page, publicOrigin);
         return;
       }
       if (exportRoute) {
@@ -163,7 +165,7 @@ ${firstQuestion}</section>
       }
       if (setupRoute) {
         if (!await handleSetup({
-          pool: setupPool, request, response, url, operator: identity.operator, renderPage: page, inviteOrigin,
+          pool: setupPool, request, response, url, operator: identity.operator, renderPage: page, inviteOrigin: publicOrigin ?? inviteOrigin, publicOrigin,
         })) {
           response.writeHead(404).end(page('<p>Page unavailable.</p><a href="/">Return to Storage Ops</a>'));
         }
@@ -247,46 +249,52 @@ ${listing ? `<table><thead><tr><th scope="col">Facility</th><th scope="col">Occu
   });
 }
 
+export function createConfiguredWeb(pool: Pool, setupPool?: Pool, publicOrigin?: string) {
+  const { WEB_OAUTH_ISSUER, WEB_OAUTH_CLIENT_ID, OAUTH_OPERATOR_A_SUBJECT, OAUTH_OPERATOR_B_SUBJECT,
+    WEB_MANAGER_SUBJECT } = process.env;
+  if (!WEB_OAUTH_ISSUER || !WEB_OAUTH_CLIENT_ID || !OAUTH_OPERATOR_A_SUBJECT || !OAUTH_OPERATOR_B_SUBJECT
+    || OAUTH_OPERATOR_A_SUBJECT === OAUTH_OPERATOR_B_SUBJECT
+    || (WEB_MANAGER_SUBJECT && [OAUTH_OPERATOR_A_SUBJECT, OAUTH_OPERATOR_B_SUBJECT].includes(WEB_MANAGER_SUBJECT))) {
+    throw new Error('Set the browser OAuth issuer, client ID, and distinct operator subjects.');
+  }
+  const issuer = new URL(WEB_OAUTH_ISSUER);
+  if (issuer.protocol !== 'https:' || issuer.username || issuer.password || issuer.pathname !== '/'
+    || issuer.search || issuer.hash) throw new Error('Expected an HTTPS Auth0 issuer origin.');
+  const identities = new Map([
+    [OAUTH_OPERATOR_A_SUBJECT, { operator: 'operator-a', label: 'Operator A · Organization A' }],
+    [OAUTH_OPERATOR_B_SUBJECT, { operator: 'operator-b', label: 'Operator B · Organization B' }],
+  ]);
+  if (WEB_MANAGER_SUBJECT) identities.set(WEB_MANAGER_SUBJECT, { operator: 'manager-north', label: 'North Storage manager' });
+  const auth = createWebAuth({
+    issuer, clientId: WEB_OAUTH_CLIENT_ID, statePool: setupPool, redirectUri: (publicOrigin ?? 'http://127.0.0.1:8791') + '/auth/callback',
+    keys: createRemoteJWKSet(new URL('/.well-known/jwks.json', issuer)), identities,
+    resolveIdentity: setupPool ? async ({ subject, known, verifiedEmail, inviteCode }) => {
+      const identity = known ?? { operator: staffOperatorId(issuer, subject), label: 'Storage operator' };
+      if (inviteCode) {
+        if (!verifiedEmail || !await acceptSetupInvite(setupPool, identity.operator, verifiedEmail, inviteCode)) {
+          return undefined;
+        }
+        return identity;
+      }
+      if (await isPlatformAdmin(setupPool, identity.operator)) {
+        return { operator: identity.operator, label: 'Platform administrator' };
+      }
+      return known || await hasSetupMembership(setupPool, identity.operator) ? identity : undefined;
+    } : undefined,
+  });
+  return createWebApp(pool, auth, setupPool, undefined, publicOrigin);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { STORAGE_DEMO, DATABASE_URL, SETUP_DATABASE_URL, WEB_OAUTH_ISSUER, WEB_OAUTH_CLIENT_ID,
-    OAUTH_OPERATOR_A_SUBJECT, OAUTH_OPERATOR_B_SUBJECT, WEB_MANAGER_SUBJECT } = process.env;
-  if (!DATABASE_URL) throw new Error('Set DATABASE_URL to the restricted synthetic database connection.');
+  const { STORAGE_DEMO, DATABASE_URL, SETUP_DATABASE_URL } = process.env;
+  if (!DATABASE_URL) throw new Error('Set DATABASE_URL to the restricted database connection.');
   const pool = new Pool({ connectionString: DATABASE_URL });
   const setupPool = SETUP_DATABASE_URL ? new Pool({ connectionString: SETUP_DATABASE_URL }) : undefined;
   if (STORAGE_DEMO === '1') {
     createDemoApp(pool, setupPool, 'http://127.0.0.1:8791').listen(8790, '127.0.0.1',
       () => console.log('Storage Ops demo: http://127.0.0.1:8790/'));
   } else {
-    if (!WEB_OAUTH_ISSUER || !WEB_OAUTH_CLIENT_ID || !OAUTH_OPERATOR_A_SUBJECT || !OAUTH_OPERATOR_B_SUBJECT
-      || OAUTH_OPERATOR_A_SUBJECT === OAUTH_OPERATOR_B_SUBJECT
-      || (WEB_MANAGER_SUBJECT && [OAUTH_OPERATOR_A_SUBJECT, OAUTH_OPERATOR_B_SUBJECT].includes(WEB_MANAGER_SUBJECT))) {
-      throw new Error('Set the browser OAuth issuer, client ID, and distinct operator subjects.');
-    }
-    const issuer = new URL(WEB_OAUTH_ISSUER);
-    if (issuer.protocol !== 'https:' || issuer.username || issuer.password || issuer.pathname !== '/'
-      || issuer.search || issuer.hash) throw new Error('Expected an HTTPS Auth0 issuer origin.');
-    const identities = new Map([
-      [OAUTH_OPERATOR_A_SUBJECT, { operator: 'operator-a', label: 'Operator A · Organization A' }],
-      [OAUTH_OPERATOR_B_SUBJECT, { operator: 'operator-b', label: 'Operator B · Organization B' }],
-    ]);
-    if (WEB_MANAGER_SUBJECT) identities.set(WEB_MANAGER_SUBJECT, { operator: 'manager-north', label: 'North Storage manager' });
-    const auth = createWebAuth({
-      issuer, clientId: WEB_OAUTH_CLIENT_ID, statePool: setupPool, redirectUri: 'http://127.0.0.1:8791/auth/callback',
-      keys: createRemoteJWKSet(new URL('/.well-known/jwks.json', issuer)), identities,
-      resolveIdentity: setupPool ? async ({ subject, known, verifiedEmail, inviteCode }) => {
-        const identity = known ?? { operator: staffOperatorId(issuer, subject), label: 'Storage operator' };
-        if (inviteCode) {
-          if (!verifiedEmail || !await acceptSetupInvite(setupPool, identity.operator, verifiedEmail, inviteCode)) {
-            return undefined;
-          }
-          return identity;
-        }
-        if (await isPlatformAdmin(setupPool, identity.operator)) {
-          return { operator: identity.operator, label: 'Platform administrator' };
-        }
-        return known || await hasSetupMembership(setupPool, identity.operator) ? identity : undefined;
-      } : undefined,
-    });
-    createWebApp(pool, auth, setupPool).listen(8791, '127.0.0.1', () => console.log('Storage Ops sign-in: http://127.0.0.1:8791/'));
+    createConfiguredWeb(pool, setupPool).listen(8791, '127.0.0.1',
+      () => console.log('Storage Ops sign-in: http://127.0.0.1:8791/'));
   }
 }

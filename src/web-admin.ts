@@ -21,7 +21,8 @@ export async function isPlatformAdmin(pool: Pool, operator: string) {
 }
 
 export async function handleAdmin(pool: Pool, operator: string, request: IncomingMessage, response: ServerResponse,
-  page: (content: string) => string) {
+  page: (content: string) => string, publicOrigin?: string) {
+  const origin = publicOrigin ?? `http://${request.headers.host}`;
   const html = (status: number, content: string) => response.writeHead(status).end(page(content));
   if (!await isPlatformAdmin(pool, operator)) {
     html(404, '<h1>Page unavailable</h1>');
@@ -29,7 +30,7 @@ export async function handleAdmin(pool: Pool, operator: string, request: Incomin
   }
   if (request.method === 'POST') {
     if (request.headers['sec-fetch-site'] === 'cross-site'
-      || request.headers.origin !== `http://${request.headers.host}`) {
+      || request.headers.origin !== origin) {
       html(403, '<h1>Request rejected</h1>');
       return;
     }
@@ -44,7 +45,7 @@ export async function handleAdmin(pool: Pool, operator: string, request: Incomin
         const link = `/invite?code=${encodeURIComponent(row.code)}`;
         response.setHeader('Referrer-Policy', 'no-referrer');
         html(200, `<h1>Invitation ready</h1><p>Copy this link and share it with the invited person. They must sign in with the email you entered.</p>
-<p><a href="${link}">${escape(`http://${request.headers.host}${link}`)}</a></p><a href="/admin">Back to Platform admin</a>`);
+<p><a href="${link}">${escape(origin + link)}</a></p><a href="/admin">Back to Platform admin</a>`);
       } else {
         response.writeHead(303, { Location: '/admin' }).end();
       }

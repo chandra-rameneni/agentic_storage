@@ -20,6 +20,7 @@ type SetupRequest = {
   operator: string;
   renderPage: (content: string) => string;
   inviteOrigin?: string;
+  publicOrigin?: string;
 };
 
 function draftForm(draft: SetupDraft, error?: string) {
@@ -112,7 +113,7 @@ function parseDraft(form: URLSearchParams): SetupDraft {
   return { name: fields('organization'), facilities, staff };
 }
 
-export async function handleSetup({ pool, request, response, url, operator, renderPage, inviteOrigin }: SetupRequest): Promise<boolean> {
+export async function handleSetup({ pool, request, response, url, operator, renderPage, inviteOrigin, publicOrigin }: SetupRequest): Promise<boolean> {
   const path = url.pathname;
   const method = request.method;
   const edit = method === 'GET' && path === '/setup';
@@ -129,7 +130,7 @@ export async function handleSetup({ pool, request, response, url, operator, rend
   const forbidden = () => html(403, '<h1>Company setup unavailable</h1><p>Company setup is available to authorized owners.</p><a href="/">Return to facilities</a>');
   const origin = request.headers.origin;
   if ((save || publish) && (request.headers['sec-fetch-site'] === 'cross-site'
-    || (origin && origin !== `http://${request.headers.host}`))) {
+    || (origin && origin !== (publicOrigin ?? `http://${request.headers.host}`)))) {
     html(403, '<h1>Setup request rejected</h1><p>Open company setup and try again.</p>');
     return true;
   }
