@@ -24,6 +24,17 @@ export DATABASE_URL="postgresql://occupancy_reader@localhost/postgres?host=$clus
 export SETUP_DATABASE_URL="postgresql://occupancy_setup@localhost/postgres?host=$cluster"
 case "${1:-test}" in
   test) npm test ;;
+  migrate-check)
+    "$pg_bin/psql" -X -v ON_ERROR_STOP=1 -h "$cluster" -U occupancy_admin -d postgres \
+      -c 'DROP ROLE occupancy_reader, occupancy_setup'
+    for attempt in 1 2; do
+      PGHOST="$cluster" PGPORT=5432 PGDATABASE=postgres PGUSER=occupancy_admin npm run migrate
+    done
+    count=$("$pg_bin/psql" -X -At -v ON_ERROR_STOP=1 -h "$cluster" -U occupancy_admin -d postgres \
+      -c 'SELECT count(*) FROM occupancy.organizations')
+    [[ "$count" == 0 ]]
+    echo "Migration can be run twice and leaves the organization list empty."
+    ;;
   pilot|pilot-check)
     npm run seed
     "$pg_bin/pg_dump" -h "$cluster" -U occupancy_admin -d postgres -Fc -f "$cluster/pilot.backup"
@@ -40,5 +51,5 @@ case "${1:-test}" in
     pilot_pid=$!
     wait "$pilot_pid"
     ;;
-  *) echo "Usage: $0 [test|pilot|pilot-check]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [test|pilot|pilot-check|migrate-check]" >&2; exit 2 ;;
 esac

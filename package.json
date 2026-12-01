@@ -6,7 +6,8 @@
     "check": "tsc --noEmit",
     "seed": "node src/seed.ts",
     "start": "node src/server.ts",
-    "demo": "node src/web.ts"
+    "demo": "node src/web.ts",
+    "migrate": "node src/migrate.ts"
   },
   "type": "module",
   "dependencies": {

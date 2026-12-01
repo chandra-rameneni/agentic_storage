@@ -1,25 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
+import { applyMigrations } from './migrate.ts';
 
 export async function seed(pool: Pool) {
   const fixture = await readFile(new URL('../fixtures/occupancy.json', import.meta.url), 'utf8');
-  const migrations = ['001_occupancy.sql', '002_facility_access.sql', '003_tenants_and_leases.sql', '004_organization_setup.sql', '005_owner_export.sql', '006_platform_admin.sql', '007_web_auth_state.sql'];
   const db = await pool.connect();
   try {
     await db.query('BEGIN');
-    await db.query('SELECT pg_advisory_xact_lock(294157601)');
-    await db.query('CREATE SCHEMA IF NOT EXISTS occupancy');
-    await db.query('CREATE TABLE IF NOT EXISTS occupancy.migrations (version integer PRIMARY KEY)');
-    for (const [index, file] of migrations.entries()) {
-      const version = index + 1;
-      const applied = await db.query('SELECT version FROM occupancy.migrations WHERE version = $1', [version]);
-      if (!applied.rowCount) {
-        const sql = await readFile(new URL('../migrations/' + file, import.meta.url), 'utf8');
-        await db.query(sql);
-        await db.query('INSERT INTO occupancy.migrations VALUES ($1)', [version]);
-      }
-    }
+    await applyMigrations(db);
     await db.query(`
       INSERT INTO occupancy.organizations (id, name)
       SELECT id, name FROM jsonb_to_recordset($1::jsonb -> 'organizations') AS x(id text, name text)

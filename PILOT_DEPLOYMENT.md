@@ -10,6 +10,10 @@ Use **Storage Ops Dev** for the existing authenticated ChatGPT rehearsal. **Stor
 
 Sign in as an organization owner and choose **Export** beside the organization name on Overview. The versioned JSON download contains facility, unit type, unit, tenant and lease records, including recorded lease balances. Invitation codes, authentication state and operator credentials are outside this export. Use the database backup workflow for disaster recovery. Browser integration tests cover the export and access restrictions. Hosted validation remains part of the combined pilot rehearsal.
 
+## Initialize hosted PostgreSQL
+
+Run `npm run migrate` once with the PostgreSQL deployment account and its `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGSSLMODE`, and password available to that process. The command uses the shared migration history and creates the restricted roles if missing. It leaves demo records out. Configure passwords and login for the restricted roles separately, and keep the migration credential out of Vercel runtime settings.
+
 ## Vercel deployment preparation
 
 Target one HTTPS origin on Vercel, with browser routes under that origin and one Streamable HTTP MCP endpoint at `/mcp`. Keep the protected resource metadata path at `/.well-known/oauth-protected-resource/mcp`. Use a hosted PostgreSQL database with a private migration credential, a restricted reader credential, and a restricted setup credential.
