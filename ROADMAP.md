@@ -103,6 +103,7 @@ The [MVP completion checklist](PILOT_DEPLOYMENT.md#mvp-completion-checklist) def
 - [ ] Keep one project connection in ChatGPT. Rename Storage Ops Dev to **Storage Ops**, apply the new icon, and remove **Storage Tunnel Test** after the removal target is approved. Verify the remaining app can sign in and run a report.
 - [x] Implement and verify local platform-admin provisioning for manual organization and facility creation, owner and operator invitations, facility assignment and revocation, and audit history. Browser-route and database checks verified access boundaries.
 - [ ] Register the real platform administrator in the hosted environment. Connect platform-admin CSV imports to the Stage 5 workflow and rehearse the live invitations.
+- [x] Fix the TypeScript API compatibility issue shown in the first Vercel import. TypeScript 5.9.3 read the repo configuration and all five local integration tests passed. Hosted build verification remains open.
 - [ ] Implement shared hosted sign-in state and Vercel request handlers, then verify HTTPS discovery and authentication on an approved hosting plan.
 
 - [ ] Verify a live ChatGPT connection with a confirmed Operator B sign-in. The same West lookup returns 99 vacancies for B and no facility data for A.
