@@ -1,9 +1,14 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Pool } from 'pg';
+import { memoryAuthStore, postgresAuthStore } from './web-auth-store.ts';
 import { jwtVerify, type JWTVerifyGetKey } from 'jose';
 
 type Identity = { operator: string; label: string };
+type Attempt = { verifier: string; nonce: string; state: string; expires: number; inviteCode?: string };
+type Session = { identity: Identity; expires: number };
 type Options = {
+  statePool?: Pool;
   issuer: URL;
   clientId: string;
   redirectUri: string;
@@ -17,23 +22,25 @@ type Options = {
 };
 
 const opaque = () => randomBytes(32).toString('base64url');
-const cookie = (name: string, id = '', seconds = 0) =>
-  `${name}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}`;
 const readCookie = (request: IncomingMessage, name: string) =>
   request.headers.cookie?.split(/;\s*/).find(item => item.startsWith(name + '='))?.slice(name.length + 1);
 
 export function createWebAuth(options: Options) {
-  const attempts = new Map<string, { verifier: string; nonce: string; state: string; expires: number; inviteCode?: string }>();
-  const sessions = new Map<string, { identity: Identity; expires: number }>();
+  const attempts = options.statePool ? postgresAuthStore<Attempt>(options.statePool, 'attempt') : memoryAuthStore<Attempt>();
+  const sessions = options.statePool ? postgresAuthStore<Session>(options.statePool, 'session') : memoryAuthStore<Session>();
+  const origin = new URL(options.redirectUri).origin;
+  const secure = origin.startsWith('https:');
+  const cookie = (name: string, id = '', seconds = 0) =>
+    `${name}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}${secure ? '; Secure' : ''}`;
   const sessionSeconds = options.sessionSeconds ?? 3600;
   const redirect = (response: ServerResponse, location: string, cookies: string[]) =>
     response.writeHead(303, { Location: location, 'Set-Cookie': cookies }).end();
 
   return {
     hasSessionCookie: (request: IncomingMessage) => Boolean(readCookie(request, 'storage_session')),
-    identity(request: IncomingMessage) {
+    async identity(request: IncomingMessage) {
       const id = readCookie(request, 'storage_session');
-      const session = id ? sessions.get(id) : undefined;
+      const session = id ? await sessions.get(id) : undefined;
       return session && session.expires > Date.now() ? session.identity : undefined;
     },
     async handle(request: IncomingMessage, response: ServerResponse, url: URL) {
@@ -49,15 +56,13 @@ export function createWebAuth(options: Options) {
           return true;
         }
         const previous = readCookie(request, 'storage_attempt');
-        if (previous) attempts.delete(previous);
-        for (const [id, attempt] of attempts) if (attempt.expires <= Date.now()) attempts.delete(id);
-        if (attempts.size >= 256) {
+        if (previous) await attempts.delete(previous);
+        const id = opaque();
+        const attempt = { verifier: opaque(), nonce: opaque(), state: opaque(), expires: Date.now() + 300000, inviteCode };
+        if (!await attempts.put(id, attempt)) {
           response.writeHead(429).end('Too many sign-in attempts. Try again shortly.');
           return true;
         }
-        const id = opaque();
-        const attempt = { verifier: opaque(), nonce: opaque(), state: opaque(), expires: Date.now() + 300000, inviteCode };
-        attempts.set(id, attempt);
         const target = new URL('/authorize', options.issuer);
         target.search = new URLSearchParams({
           client_id: options.clientId, redirect_uri: options.redirectUri, response_type: 'code',
@@ -71,9 +76,8 @@ export function createWebAuth(options: Options) {
 
       if (request.method === 'GET' && url.pathname === '/auth/callback') {
         const id = readCookie(request, 'storage_attempt');
-        const attempt = id ? attempts.get(id) : undefined;
+        const attempt = id ? await attempts.take(id) : undefined;
         const code = url.searchParams.get('code');
-        if (id) attempts.delete(id);
         try {
           const issuer = url.searchParams.get('iss');
           if (!attempt || attempt.expires <= Date.now() || !code || url.searchParams.has('error')
@@ -105,11 +109,11 @@ export function createWebAuth(options: Options) {
           }) : known;
           if (!identity) throw new Error('Unlinked account');
           const old = readCookie(request, 'storage_session');
-          if (old) sessions.delete(old);
-          for (const [key, session] of sessions) if (session.expires <= Date.now()) sessions.delete(key);
-          if (sessions.size >= 256) throw new Error('Local session capacity reached');
+          if (old) await sessions.delete(old);
           const session = opaque();
-          sessions.set(session, { identity, expires: Date.now() + sessionSeconds * 1000 });
+          if (!await sessions.put(session, { identity, expires: Date.now() + sessionSeconds * 1000 })) {
+            throw new Error('Session capacity reached');
+          }
           redirect(response, '/', [cookie('storage_attempt'), cookie('storage_session', session, sessionSeconds + 300)]);
         } catch {
           redirect(response, '/?signin=failed', [cookie('storage_attempt')]);
@@ -119,12 +123,12 @@ export function createWebAuth(options: Options) {
 
       if (request.method === 'POST' && url.pathname === '/logout') {
         if (request.headers['sec-fetch-site'] === 'cross-site'
-          || request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) {
+          || request.headers.origin && request.headers.origin !== (secure ? origin : `http://${request.headers.host}`)) {
           response.writeHead(403).end();
           return true;
         }
         const id = readCookie(request, 'storage_session');
-        if (id) sessions.delete(id);
+        if (id) await sessions.delete(id);
         redirect(response, '/', [cookie('storage_session')]);
         return true;
       }

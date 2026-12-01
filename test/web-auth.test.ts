@@ -41,9 +41,11 @@ test('browser sign-in enforces organization and facility access and invalidates 
   const issuedCodes = new Map<string, URL>();
   const invitationCodes = new Set(['1'.repeat(64)]);
   let invitedAccount = false;
-  const auth = createWebAuth({
+  const keys = createLocalJWKSet({ keys: [await exportJWK(publicKey)] });
+  const auth = () => createWebAuth({
+    statePool: setup,
     issuer, clientId, redirectUri: 'http://127.0.0.1:8791/auth/callback',
-    keys: createLocalJWKSet({ keys: [await exportJWK(publicKey)] }),
+    keys,
     identities: new Map([
       ['a', { operator: 'operator-a', label: 'Operator A' }],
       ['b', { operator: 'operator-b', label: 'Operator B' }],
@@ -79,13 +81,23 @@ test('browser sign-in enforces organization and facility access and invalidates 
         .setSubject(code).setIssuedAt().setExpirationTime('5m').sign(privateKey) });
     },
   });
-  const server = createWebApp(reader, auth, setup);
+  const server = createWebApp(reader, auth(), setup);
   server.listen(0, '127.0.0.1');
   t.after(() => { server.close(); });
   await once(server, 'listening');
   const address = server.address();
   assert.ok(address && typeof address !== 'string');
   const base = `http://127.0.0.1:${address.port}`;
+  const otherServer = createWebApp(reader, auth(), setup);
+  otherServer.listen(0, '127.0.0.1');
+  t.after(() => { otherServer.close(); });
+  await once(otherServer, 'listening');
+  const otherAddress = otherServer.address();
+  assert.ok(otherAddress && typeof otherAddress !== 'string');
+  const otherBase = `http://127.0.0.1:${otherAddress.port}`;
+  const otherGet = (path: string, cookie: string) => fetch(otherBase + path, {
+    redirect: 'manual', headers: { cookie },
+  });
   const get = (path: string, cookie = '') => fetch(base + path, { redirect: 'manual', headers: { cookie } });
   const signedOut = await (await get('/?facility=west')).text();
   assert.match(signedOut, /Sign in to Storage Ops/);
@@ -104,7 +116,7 @@ test('browser sign-in enforces organization and facility access and invalidates 
     const state = validState ? location.searchParams.get('state') : 'wrong';
     issuedCodes.set(subject, location);
     const callback = '/auth/callback?' + new URLSearchParams({ code: subject, state: state! });
-    const response = await get(callback, attempt);
+    const response = await otherGet(callback, attempt);
     assert.equal((await get(callback, attempt)).headers.get('location'), '/?signin=failed');
     return response;
   }
@@ -189,7 +201,7 @@ test('browser sign-in enforces organization and facility access and invalidates 
   assert.ok(events.every(e => e.actor === 'platform-tester'));
   assert.doesNotMatch(await (await get('/admin', platform)).text(), new RegExp(ownerCode + '|' + staffCode));
 
-  assert.equal((await fetch(base + '/logout', { method: 'POST', headers: { cookie: a }, redirect: 'manual' })).status, 303);
+  assert.equal((await fetch(otherBase + '/logout', { method: 'POST', headers: { cookie: a }, redirect: 'manual' })).status, 303);
   assert.match(await (await get('/', a)).text(), /Sign in to Storage Ops/);
   const later = Date.now() + 3600001;
   const clock = t.mock.method(Date, 'now', () => later);

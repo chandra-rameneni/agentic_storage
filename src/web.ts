@@ -46,7 +46,12 @@ export function createWebApp(pool: Pool, auth?: ReturnType<typeof createWebAuth>
     response.setHeader('Referrer-Policy', 'same-origin');
     response.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
-    if (auth && await auth.handle(request, response, url)) return;
+    try {
+      if (auth && await auth.handle(request, response, url)) return;
+    } catch {
+      response.writeHead(503).end('Sign-in is temporarily unavailable.');
+      return;
+    }
 
     const demo = /^\/demo\/(a|b)$/.exec(url.pathname)?.[1] as DemoOperator | undefined;
     if (!auth && request.method === 'POST' && demo) {
@@ -82,9 +87,13 @@ export function createWebApp(pool: Pool, auth?: ReturnType<typeof createWebAuth>
     const actor = cookie && Number(cookie[3]) > Date.now()
       && timingSafeEqual(Buffer.from(cookie[4], 'hex'), Buffer.from(sign(cookie[1]), 'hex'))
       ? cookie[2] as DemoOperator : undefined;
-    const identity = auth ? auth.identity(request) : actor && {
+    const identity = await (auth ? auth.identity(request) : Promise.resolve(actor && {
       operator: operators[actor], label: `Operator ${actor.toUpperCase()} · Organization ${actor.toUpperCase()}`,
-    };
+    })).catch(() => null);
+    if (identity === null) {
+      response.writeHead(503).end('Sign-in is temporarily unavailable.');
+      return;
+    }
     const switcher = auth ? '<form method="post" action="/logout"><button>Sign out</button></form>' : `<div class="actions"><form method="post" action="/demo/a"><button ${actor === 'a' ? 'disabled' : ''}>Try as Operator A</button></form>
 <form method="post" action="/demo/b"><button ${actor === 'b' ? 'disabled' : ''}>Try as Operator B</button></form></div>`;
 
@@ -262,7 +271,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ]);
     if (WEB_MANAGER_SUBJECT) identities.set(WEB_MANAGER_SUBJECT, { operator: 'manager-north', label: 'North Storage manager' });
     const auth = createWebAuth({
-      issuer, clientId: WEB_OAUTH_CLIENT_ID, redirectUri: 'http://127.0.0.1:8791/auth/callback',
+      issuer, clientId: WEB_OAUTH_CLIENT_ID, statePool: setupPool, redirectUri: 'http://127.0.0.1:8791/auth/callback',
       keys: createRemoteJWKSet(new URL('/.well-known/jwks.json', issuer)), identities,
       resolveIdentity: setupPool ? async ({ subject, known, verifiedEmail, inviteCode }) => {
         const identity = known ?? { operator: staffOperatorId(issuer, subject), label: 'Storage operator' };
