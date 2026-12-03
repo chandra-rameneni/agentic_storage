@@ -14,8 +14,8 @@ if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.search || 
   throw new Error('PUBLIC_ORIGIN must be the canonical HTTPS origin.');
 }
 
-const reader = new Pool(hostedPoolConfig(DATABASE_URL));
-const setup = new Pool(hostedPoolConfig(SETUP_DATABASE_URL));
+const reader = new Pool(hostedPoolConfig(DATABASE_URL, 'DATABASE_URL'));
+const setup = new Pool(hostedPoolConfig(SETUP_DATABASE_URL, 'SETUP_DATABASE_URL'));
 const browser = createConfiguredWeb(reader, setup, origin.origin);
 const mcp = createConfiguredMcp(reader, origin.origin);
 

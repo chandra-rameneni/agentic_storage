@@ -25,8 +25,17 @@ CMTyZKG3XEu5Ghl1LEnI3QmEKsqaCLv12BnVjbkSeZsMnevJPs1Ye6TjjJwdik5P
 o/bKiIz+Fq8=
 -----END CERTIFICATE-----`;
 
-export function hostedPoolConfig(connectionString: string): PoolConfig {
-  const url = new URL(connectionString);
+export function hostedPoolConfig(connectionString: string, setting: string): PoolConfig {
+  let url: URL;
+  try {
+    url = new URL(connectionString.trim());
+  } catch {
+    throw new Error(setting + ' must be a PostgreSQL connection URL.');
+  }
+  if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname) {
+    throw new Error(setting + ' must be a PostgreSQL connection URL.');
+  }
+  connectionString = url.href;
   if (!url.hostname.endsWith('.pooler.supabase.com')) return { connectionString, max: 3 };
 
   // node-postgres replaces the explicit TLS options when SSL URL options are present.
