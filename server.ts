@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { Pool } from 'pg';
+import { hostedPoolConfig } from './src/hosted-db.ts';
 import { createConfiguredMcp, metadataPath } from './src/server.ts';
 import { createConfiguredWeb } from './src/web.ts';
 
@@ -13,8 +14,8 @@ if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.search || 
   throw new Error('PUBLIC_ORIGIN must be the canonical HTTPS origin.');
 }
 
-const reader = new Pool({ connectionString: DATABASE_URL, max: 3 });
-const setup = new Pool({ connectionString: SETUP_DATABASE_URL, max: 3 });
+const reader = new Pool(hostedPoolConfig(DATABASE_URL));
+const setup = new Pool(hostedPoolConfig(SETUP_DATABASE_URL));
 const browser = createConfiguredWeb(reader, setup, origin.origin);
 const mcp = createConfiguredMcp(reader, origin.origin);
 

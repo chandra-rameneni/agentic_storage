@@ -67,6 +67,8 @@ Local working example: Juniper Trail Storage is published in the running synthet
 ## Stage 4 · ChatGPT plugin and read-only questions
 
 - [x] Connect the browser-established organization and facility permission model to every pilot MCP reporting tool.
+- [x] Build the read-only Storage Ops Home with a ChatGPT sidebar entry, authorized facility picker, dashboard and unit inventory. Local MCP integration verified the sidebar metadata, both tile labels, the North-only picker, Central unit counts and filtering, and identical restricted and unknown results.
+- [ ] Connect the updated MCP server to the target ChatGPT client and verify the sidebar opens both views without typing. Verify paging against a facility with more than 50 units. Add and edit remain a later write milestone.
 - [x] Implement the read-only tools for vacancy, available units, facility status, and tenant or lease reporting. Return only the relevant summaries and enforce read-only access.
 - [x] User approved the [MCP evaluation cases and answer key](STAGE_4_MCP_EVALS.md).
 - [x] Verify all ten expected outputs through the live connector and check that all four tools withhold restricted West records for Operator A.
@@ -108,6 +110,7 @@ The [MVP completion checklist](PILOT_DEPLOYMENT.md#mvp-completion-checklist) def
 - [x] Add the root Vercel Node entry point for browser and MCP. Local HTTP checks passed for browser sign-in, stylesheet, canonical host, and the public MCP discovery URL.
 - [x] Clear the reported npm dependency advisory. The audit reported zero vulnerabilities after updating the affected version in the lockfile.
 - [x] Verify that the migration-only command creates the schema and runs twice without loading demo records.
+- [x] Restore the Vercel landing page with Production settings. Verify the Supabase setup role can log in and read, insert, and delete sign-in state. Add the Supabase CA to the hosted connection configuration. Six local tests passed and the updated TLS connection reached PostgreSQL authentication.
 - [ ] Configure and verify the deployment on Vercel with Supabase and Auth0, including live HTTPS discovery and sign-in.
 
 - [ ] Verify a live ChatGPT connection with a confirmed Operator B sign-in. The same West lookup returns 99 vacancies for B and no facility data for A.
