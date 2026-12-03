@@ -139,6 +139,33 @@ test('seed and MCP responses respect organization boundaries', async (t) => {
     assert.notDeepEqual(allowed.content, restricted.content);
   }
 
+  await admin.query(`
+    INSERT INTO occupancy.organizations (id, name) VALUES ('nest-corp', 'Nest Corp');
+    INSERT INTO occupancy.facilities (id, organization_id, name) VALUES
+      ('hyderabad', 'nest-corp', 'Hyderabad'), ('warangal', 'nest-corp', 'Warangal'),
+      ('khammam', 'nest-corp', 'Khammam');
+    INSERT INTO occupancy.memberships (operator_id, organization_id, role, access_scope) VALUES
+      ('operator-a', 'nest-corp', 'owner', 'organization'),
+      ('${invitedOperator}', 'nest-corp', 'read_only', 'facility');
+    INSERT INTO occupancy.facility_assignments (operator_id, organization_id, facility_id) VALUES ('${invitedOperator}', 'nest-corp', 'hyderabad');
+    DELETE FROM occupancy.memberships WHERE operator_id = '${invitedOperator}' AND organization_id = 'org-b';
+  `);
+  assert.deepEqual(await invoke(b, {}, 'open_storage_ops'), {
+    facilities: [{ facility_id: 'hyderabad', name: 'Hyderabad' }],
+  });
+  const ownerHome = await invoke(a, {}, 'open_storage_ops');
+  assert.ok(ownerHome && typeof ownerHome === 'object' && 'portfolios' in ownerHome);
+  assert.deepEqual(ownerHome.portfolios, [{
+    name: 'Nest Corp',
+    facilities: ['Hyderabad', 'Khammam', 'Warangal'].map(name => ({
+      name, facility_id: name.toLowerCase(), total: 0, occupied: 0, vacant_units: 0,
+    })),
+  }]);
+  for (const facility_id of ['warangal', 'khammam']) {
+    const result = await b.callTool({ name: 'get_facility_status', arguments: { facility_id } });
+    assert.deepEqual(result.content, [{ type: 'text', text: refusal }]);
+  }
+
   const unauthenticatedHeaders: HeadersInit[] = [{}, { Authorization: 'Bearer invalid' }];
   for (const headers of unauthenticatedHeaders) {
     const response = await fetch(url, { method: 'POST', headers });

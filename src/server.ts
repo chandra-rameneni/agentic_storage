@@ -111,8 +111,23 @@ export function createServer(
         ui: { resourceUri: storageHomeUri },
         'openai/ui': { entrypoints: [{ type: 'global' }] },
       },
-    }, () => report(async () => ({ facilities: (await getFacilityOverview(pool, operator))
-      .map(({ facility_id, name }) => ({ facility_id, name })) }), false));
+    }, () => report(async () => {
+      const overview = await getFacilityOverview(pool, operator);
+      const portfolios = new Map<string, {
+        name: string; facilities: Array<{ name: string; facility_id: string; total: number; occupied: number; vacant_units: number }>;
+      }>();
+      const facilities = overview.map(({ facility_id, name, organization_id, owner_organization_name, total, occupied, vacant_units }) => {
+        if (owner_organization_name) {
+          const portfolio = portfolios.get(organization_id) ?? { name: owner_organization_name, facilities: [] };
+          portfolio.facilities.push({ facility_id, name, total, occupied, vacant_units });
+          portfolios.set(organization_id, portfolio);
+        }
+        return { facility_id, name };
+      });
+      const owned = [...portfolios.values()];
+      for (const portfolio of owned) portfolio.facilities.sort((a, b) => a.name.localeCompare(b.name));
+      return { facilities, ...(owned.length && { portfolios: owned }) };
+    }, false));
     mcp.registerTool('list_facility_units', {
       ...readOnly,
       description: 'List units at an authorized facility, with optional status filtering and paging. ' + responseInstructions,

@@ -18,6 +18,7 @@ export const storageHomeHtml = `<!doctype html>
   dd { margin: 0; font-size: 1.5em; font-weight: 650; }
   table { width: 100%; border-collapse: collapse; margin: 12px 0; }
   td, th { padding: 8px; text-align: left; border-bottom: 1px solid light-dark(#d6e2da,#46574e); overflow-wrap: anywhere; }
+  #portfolio table button { text-align: left; }
   #back { margin: 12px 0; }
   select { max-width: 100%; }
 </style>
@@ -26,6 +27,7 @@ export const storageHomeHtml = `<!doctype html>
   <label id="facility-label" hidden>Facility <select id="facility"></select></label>
   <p id="status" role="status">Loading your facilities…</p>
   <button id="retry" hidden>Try again</button>
+  <section id="portfolio" aria-label="Organization overview" hidden></section>
   <div id="home" hidden>
     <div id="tiles">
       <button id="dashboard"><strong>Open facility dashboard</strong><small>See occupancy, tenants and lease totals</small></button>
@@ -50,6 +52,7 @@ export const storageHomeHtml = `<!doctype html>
   const labels = { vacant:'Vacant', occupied:'Occupied', reserved:'Reserved', out_of_service:'Out of service' };
   let view = 'home';
   let page = 1;
+  let portfolios = [];
   let request = 0;
   let rpcId = 0;
   let ready;
@@ -105,12 +108,13 @@ export const storageHomeHtml = `<!doctype html>
     retry.hidden = true;
     status.textContent = 'Loading your facilities…';
     try {
-      const { facilities } = await call('open_storage_ops');
+      const result = await call('open_storage_ops');
+      const { facilities } = result;
       if (current !== request) return;
       picker.replaceChildren(...facilities.map(facility => new Option(facility.name, facility.facility_id)));
-      byId('facility-label').hidden = facilities.length === 0;
-      byId('home').hidden = facilities.length === 0;
-      status.textContent = facilities.length ? '' : 'No facilities are assigned to this account.';
+      portfolios = result.portfolios ?? [];
+      if (facilities.length) show(portfolios.length ? 'portfolio' : 'home');
+      else status.textContent = 'No facilities are assigned to this account.';
     } catch {
       if (current !== request) return;
       status.textContent = 'Could not load your facilities.';
@@ -119,17 +123,53 @@ export const storageHomeHtml = `<!doctype html>
     }
   }
 
+  function renderPortfolios() {
+    const section = byId('portfolio');
+    section.replaceChildren();
+    for (const portfolio of portfolios) {
+      const table = document.createElement('table');
+      const header = table.createTHead().insertRow();
+      for (const label of ['Facility', 'Total units', 'Vacant', 'Occupied']) {
+        const cell = element('th', label);
+        cell.scope = 'col';
+        header.append(cell);
+      }
+      const body = table.createTBody();
+      for (const facility of portfolio.facilities) {
+        const row = body.insertRow();
+        const open = element('button', facility.name);
+        open.onclick = () => {
+          picker.value = facility.facility_id;
+          show('home');
+          byId('dashboard').focus();
+        };
+        row.insertCell().append(open);
+        for (const value of [facility.total, facility.vacant_units, facility.occupied]) {
+          row.append(element('td', value));
+        }
+      }
+      section.append(element('h2', portfolio.name), table);
+    }
+  }
+
   async function show(nextView, nextPage = 1) {
     view = nextView;
     page = nextPage;
     const current = ++request;
     byId('home').hidden = view !== 'home';
-    byId('back').hidden = view === 'home';
+    byId('portfolio').hidden = view !== 'portfolio';
+    byId('facility-label').hidden = view === 'portfolio';
+    byId('back').hidden = view === 'portfolio' || (view === 'home' && !portfolios.length);
+    byId('back').textContent = portfolios.length ? '⌂ Home' : 'Back to Storage Ops Home';
     byId('unit-options').hidden = true;
     retry.hidden = true;
     detail.hidden = true;
     detail.replaceChildren();
     status.textContent = '';
+    if (view === 'portfolio') {
+      renderPortfolios();
+      return;
+    }
     if (view === 'home') return;
     const args = { facility_id: picker.value };
     status.textContent = 'Loading…';
@@ -200,7 +240,7 @@ export const storageHomeHtml = `<!doctype html>
   filter.onchange = () => show('units');
   byId('dashboard').onclick = () => show('dashboard');
   byId('units').onclick = () => show('units');
-  byId('back').onclick = () => show('home');
+  byId('back').onclick = () => show(portfolios.length ? 'portfolio' : 'home');
   byId('previous').onclick = () => show('units', page - 1);
   byId('next').onclick = () => show('units', page + 1);
   loadHome();

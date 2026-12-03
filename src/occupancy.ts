@@ -43,17 +43,20 @@ export function getOccupancy(pool: Pool, operator: string, facility_id?: string)
 export function getFacilityOverview(pool: Pool, operator: string, facilityId?: string) {
   return readAsOperator(pool, operator, async db => {
     const { rows } = await db.query<FacilityVacancy & {
+      organization_id: string; owner_organization_name: string | null;
       total: number; occupied: number; reserved: number; out_of_service: number;
     }>(`
-      SELECT f.id AS facility_id, f.name, count(u.unit_number)::int AS total,
+      SELECT f.id AS facility_id, f.name, f.organization_id, o.name AS owner_organization_name,
+        count(u.unit_number)::int AS total,
         count(*) FILTER (WHERE u.status = 'vacant')::int AS vacant_units,
         count(*) FILTER (WHERE u.status = 'occupied')::int AS occupied,
         count(*) FILTER (WHERE u.status = 'reserved')::int AS reserved,
         count(*) FILTER (WHERE u.status = 'out_of_service')::int AS out_of_service
       FROM occupancy.facilities AS f
+      LEFT JOIN occupancy.organizations AS o ON o.id = f.organization_id
       LEFT JOIN occupancy.units AS u ON u.facility_id = f.id
       WHERE $1::text IS NULL OR f.id = $1
-      GROUP BY f.id, f.name
+      GROUP BY f.id, o.name
       ORDER BY vacant_units DESC, f.id
     `, [facilityId ?? null]);
     return rows;

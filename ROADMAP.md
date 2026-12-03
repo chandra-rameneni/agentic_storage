@@ -68,7 +68,11 @@ Local working example: Juniper Trail Storage is published in the running synthet
 
 - [x] Connect the browser-established organization and facility permission model to every pilot MCP reporting tool.
 - [x] Build the read-only Storage Ops Home with a ChatGPT sidebar entry, authorized facility picker, dashboard and unit inventory. Local MCP integration verified the sidebar metadata, both tile labels, the North-only picker, Central unit counts and filtering, and identical restricted and unknown results.
-- [ ] Connect the updated MCP server to the target ChatGPT client and verify the sidebar opens both views without typing. Verify paging against a facility with more than 50 units. Add and edit remain a later write milestone.
+- [x] Deploy the two-tile home and refresh the existing hosted plugin. Open plugin launched the workspace without a prompt. Operator B saw West Storage (99 vacant of 100), opened both views, filtered to the single occupied unit, and reached the second page.
+- [x] Provision Nest Corp with Hyderabad, Warangal, and Khammam. Supabase verified Operator A owns all three and Operator B has Hyderabad-only access. The live plugin listed Hyderabad only for B.
+- [x] Build the owner portfolio and facility drill-down. Local MCP tests verified the three Nest Corp rows for A, Hyderabad-only access for B, and neutral replies for Warangal and Khammam.
+- [ ] Verify the deployed portfolio in ChatGPT as A, including opening all three facilities and returning Home. Verify the refreshed Hyderabad-only view as B. Review dependencies before retiring legacy entries.
+- [ ] Verify a direct sidebar shortcut on the target ChatGPT surface and check pagination controls with pointer input. The live page two check used the keyboard because the ChatGPT overlay intercepted the pointer. Add and edit remain a later write milestone.
 - [x] Implement the read-only tools for vacancy, available units, facility status, and tenant or lease reporting. Return only the relevant summaries and enforce read-only access.
 - [x] User approved the [MCP evaluation cases and answer key](STAGE_4_MCP_EVALS.md).
 - [x] Verify all ten expected outputs through the live connector and check that all four tools withhold restricted West records for Operator A.
