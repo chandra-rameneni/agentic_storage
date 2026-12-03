@@ -112,7 +112,9 @@ test('seed and MCP responses respect organization boundaries', async (t) => {
   const widget = await a.readResource({ uri: resourceUri });
   const [html] = widget.contents;
   assert.ok(html && 'text' in html);
-  assert.match(html.text, /Open facility dashboard/);
+  assert.match(html.text, /Facility comparison/);
+  assert.match(html.text, /facility\.occupied, facility\.total/);
+  assert.match(html.text, /picker\.value = facility\.facility_id;\s*show\('dashboard'\)/);
   assert.match(html.text, /Manage units/);
   const inventory = await invoke(a, { facility_id: 'central' }, 'list_facility_units');
   assert.ok(inventory && typeof inventory === 'object' && 'units' in inventory && Array.isArray(inventory.units));
