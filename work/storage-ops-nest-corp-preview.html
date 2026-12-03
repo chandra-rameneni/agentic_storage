@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Ops: Organization overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E8ECE6; --panel:#FBFBF8; --ink:#1B2227; --muted:#5E6A66; --line:#D3D9D2; --track:#DDE3DC;
+  --door:#34506E; --brass:#C98A14; --brass-ink:#8A5A05; --hover:#F1F4EF;
+  --font:"Lato",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101617; --panel:#182022; --ink:#E9EEEA; --muted:#98A5A0; --line:#2A3538; --track:#2A3538;
+    --door:#86A9CC; --brass:#E2A83A; --brass-ink:#E2A83A; --hover:#1E282A;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;min-height:100vh;
+  display:grid;grid-template-columns:220px 1fr}
+button{font:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--door);outline-offset:-2px}
+
+.rail{background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 22px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:700;background:var(--hover);box-shadow:inset 3px 0 0 var(--door)}
+
+main{padding:36px clamp(16px,3vw,44px) 56px;max-width:1350px;width:100%}
+.org{margin:0 0 6px;font-size:15px;font-weight:700;color:var(--muted)}
+h1{margin:0;font-weight:700;font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.02em;max-width:26ch}
+.insight{margin:16px 0 0;font-size:17px;color:var(--muted);max-width:62ch}
+.insight b{color:var(--ink);font-weight:700}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+
+/* portfolio figures */
+.kpis{margin-top:36px;display:grid;grid-template-columns:repeat(4,1fr)}
+.kpi{display:flex;flex-direction:column;justify-content:flex-start;padding:20px 24px 22px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi:hover{background:var(--hover)}
+.kpi .l{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.kpi .v{display:block;margin-top:6px;font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.kpi .s{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+
+/* facilities */
+.list{margin-top:20px}
+.cols,.row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(210px,1.9fr) repeat(3,minmax(90px,1fr));column-gap:28px;align-items:start;padding:0 24px}
+.cols{height:46px;align-items:center;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+.row{width:100%;border-bottom:1px solid var(--line);padding-top:20px;padding-bottom:20px}
+.row:hover{background:var(--hover)}
+.name{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.row:hover .name{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.sub,.cell small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.cell b{display:block;font-size:22px;font-weight:700;line-height:1.2}
+.cell small.due{color:var(--brass-ink);font-weight:700}
+.zero{color:var(--muted);font-weight:500}
+.occ{display:flex;align-items:baseline;gap:10px}
+.occ b{font-size:22px;font-weight:700}
+.bar{display:flex;gap:0;height:8px;margin-top:10px;border-radius:4px;overflow:hidden}
+.seg{height:100%;transform-origin:left;animation:grow .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--r)*90ms)}
+.s-occ{background:var(--door)}
+.s-clean{background:repeating-linear-gradient(45deg,var(--brass) 0 3px,color-mix(in srgb,var(--brass) 55%,var(--panel)) 3px 6px)}
+.s-ready{background:var(--track)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.seg{animation:none}}
+
+.foot{display:flex;gap:18px;flex-wrap:wrap;padding:14px 24px;font-size:13px;color:var(--muted)}
+.foot i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:7px;vertical-align:0}
+
+@media (max-width:1050px){
+  body{grid-template-columns:1fr}
+  .rail{position:static;height:auto;display:flex;align-items:center;gap:16px;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{padding:0}
+  main{padding:32px 18px 150px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(odd){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .cols{display:none}
+  .row{grid-template-columns:repeat(3,1fr);row-gap:16px;column-gap:14px;padding-left:18px;padding-right:18px}
+  .row .name-cell,.row .occ-cell{grid-column:1/-1}
+  .row .cell::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:var(--muted)}
+  .foot{padding:14px 18px}
+}
+.rail{display:flex;flex-direction:column;gap:16px}
+.identity{margin-top:auto;border-top:1px solid var(--line);padding:16px 6px 0}
+.identity strong,.identity small{display:block}
+.identity small,.topline,.section-head p{color:var(--muted)}
+.topline,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topline{margin-bottom:24px;font-size:13px}
+select,.back{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.section-head{padding:16px 24px;border-bottom:1px solid var(--line)}
+.section-head h2,.section-head p{margin:0}
+.section-head h2{font-size:19px}
+.hero{padding:25px 24px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.kpis{margin-top:16px}
+.kpi .l,.name{color:var(--door)}
+.arrow{margin-left:7px;color:var(--door)}
+#breakdown{margin-top:16px}
+.break-row{display:flex;justify-content:space-between;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line)}
+.break-row:last-child{border-bottom:0}
+@media(max-width:1050px){.rail{flex-direction:row;flex-wrap:wrap}.identity{margin:0 0 0 auto;padding:0;border:0}.row .name-cell,.row .occ-cell{grid-column:auto}.row{grid-template-columns:1fr 1fr}.section-head{padding:14px 18px}}
+@media(max-width:480px){.row .name-cell,.row .occ-cell{grid-column:1/-1}.kpi{padding:14px}.kpi .v{font-size:25px}.identity{margin-left:0}.hero{padding:18px} .cell b{font-size:18px}}
+</style>
+</head>
+<body>
+<aside class="rail">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+      <rect width="48" height="48" rx="11" fill="#34506E"/>
+      <rect x="10" y="12" width="28" height="24" rx="2" fill="#E0A526"/>
+      <rect x="10" y="10" width="28" height="5" rx="1.5" fill="#F4F2E9"/>
+      <rect x="10" y="17" width="28" height="5" rx="1.5" fill="#F4F2E9"/>
+      <rect x="10" y="24" width="28" height="5" rx="1.5" fill="#F4F2E9"/>
+      <rect x="21" y="25.5" width="6" height="2" rx="1" fill="#34506E"/>
+      <rect x="10" y="36" width="28" height="2.5" rx="1" fill="#F4F2E9"/>
+    </svg>
+    Storage Ops
+  </div>
+  <nav class="nav"><a id="home" href="#overview" aria-current="page"><span aria-hidden="true">⌂</span> Home</a></nav><div class="identity"><strong id="person"></strong><small id="role"></small></div>
+</aside>
+
+<main>
+  <div class="topline"><span>Nest Corp · Sample data</span><label>Preview as <select id="persona"><option value="owner">Corporate admin</option><option value="operator">Facility operator</option></select></label></div>
+  <div class="hero">
+  <p class="org" id="org"></p>
+  <h1 id="headline" tabindex="-1"></h1>
+  <p class="insight" id="insight"></p></div>
+
+  <section class="panel kpis" id="kpis" aria-label="Organization totals"></section>
+
+  <section id="breakdown" class="panel" hidden aria-labelledby="break-title"><div class="section-head"><h2 id="break-title" tabindex="-1"></h2><button class="back" id="close" type="button">Close breakdown</button></div><div id="details"></div></section>
+  <section class="panel list" aria-label="Facilities">
+    <div class="section-head"><h2 id="list-title">Facilities</h2><p id="list-hint">Select a facility to open it</p></div><div class="cols">
+      <span>Facility</span><span>Occupancy</span><span>Vacant units</span><span>Tenants</span><span>Pending to collect</span>
+    </div>
+    <div id="rows"></div>
+    <div class="foot">
+      <span><i class="s-occ"></i>Occupied</span><span><i class="s-clean"></i>Vacated, needs cleaning</span><span><i class="s-ready"></i>Ready to rent</span>
+    </div>
+  </section>
+</main>
+
+<script>
+/* Replace with live data. Amounts in rupees.
+   vacant = total - occupied. toClean = vacated units not yet ready to rent (a subset of vacant).
+   tenants = active tenants. followUp = tenants who need a follow-up.
+   pending = money still to collect. pendingTenants = tenants who owe it. */
+const ORG = "Nest Corp";
+const FACILITIES = [
+  { name: "Hyderabad", total: 640, occupied: 566, toClean: 9,  tenants: 548, followUp: 11, pending: 285000, pendingTenants: 38 },
+  { name: "Khammam",   total: 520, occupied: 322, toClean: 14, tenants: 301, followUp: 17, pending: 468000, pendingTenants: 61 },
+  { name: "Warangal",  total: 560, occupied: 399, toClean: 6,  tenants: 383, followUp: 9,  pending: 191000, pendingTenants: 27 }
+];
+
+const $ = id => document.getElementById(id);
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const num = v => v.toLocaleString("en-IN");
+const z = v => v ? num(v) : `<span class="zero">0</span>`;
+function inr(v){
+  if(!v) return `<span class="zero">₹0</span>`;
+  if(v >= 1e7) return "₹" + (v / 1e7).toFixed(2) + " Cr";
+  if(v >= 1e5) return "₹" + (v / 1e5).toFixed(1) + " L";
+  return "₹" + num(v);
+}
+let facility = null;
+let breakdown = null;
+let returnTo = null;
+const assigned = () => $("persona").value === "owner" ? FACILITIES : FACILITIES.filter(f => f.name === "Hyderabad");
+const visible = () => facility ? assigned().filter(f => f.name === facility) : assigned();
+const sum = k => visible().reduce((s, f) => s + f[k], 0);
+const maxBy = k => visible().reduce((a, b) => b[k] > a[k] ? b : a);
+
+function render(){
+  const T = { total: sum("total"), occupied: sum("occupied"), toClean: sum("toClean"), tenants: sum("tenants"),
+              followUp: sum("followUp"), pending: sum("pending"), pendingTenants: sum("pendingTenants") };
+
+  const owner = $("persona").value === "owner";
+  $("person").textContent = owner ? "Operator A" : "Operator B";
+  $("role").textContent = owner ? "Corporate admin" : "Facility operator";
+  $("org").textContent = facility ? ORG + " / Facility overview" : "Organization overview";
+  $("home").toggleAttribute("aria-current", !facility);
+  if (!facility) $("home").setAttribute("aria-current", "page");
+  $("list-title").textContent = facility ? "Unit status and collections" : "Facility comparison";
+  $("list-hint").textContent = facility ? "" : "Select a facility to open it";
+  $("headline").textContent = facility || (T.total
+    ? `${pct(T.occupied, T.total)}% occupied across ${visible().length} facilities`
+    : "No units added yet");
+
+  const withUnits = visible().filter(f => f.total);
+  if(facility){
+    $("insight").textContent = `${pct(T.occupied,T.total)}% occupied · ${num(T.total - T.occupied - T.toClean)} ready to rent · ${num(T.toClean)} need cleaning`;
+  } else if(withUnits.length){
+    const P = maxBy("pending");
+    const O = withUnits.reduce((a, b) => pct(b.occupied, b.total) < pct(a.occupied, a.total) ? b : a);
+    $("insight").innerHTML = (P.pending && P === O)
+      ? `<b>${P.name}</b> has both the most pending (${inr(P.pending)}) and the lowest occupancy (${pct(O.occupied, O.total)}%).`
+      : (P.pending ? `<b>${P.name}</b> has the most pending (${inr(P.pending)}). ` : "") +
+        `<b>${O.name}</b> has the lowest occupancy (${pct(O.occupied, O.total)}%).`;
+  } else {
+    $("insight").textContent = "Add units to a facility to see this overview.";
+  }
+
+  const most = k => T[k] ? `Most in ${maxBy(k).name}` : "Nothing outstanding";
+  const K = [
+    ["Active tenants", z(T.tenants), `Across ${visible().length} facilities`, "tenants"],
+    ["Pending to collect", inr(T.pending), T.pending ? `From ${num(T.pendingTenants)} tenants` : "Nothing outstanding", "pending"],
+    ["Tenants to follow up", z(T.followUp), most("followUp"), "followUp"],
+    ["Units to clean", z(T.toClean), most("toClean"), "toClean"]
+  ];
+  $("kpis").innerHTML = K.map(([l, v, s, p]) =>
+    `<button class="kpi" type="button" data-metric="${p}" aria-controls="breakdown" aria-expanded="${breakdown === p}"><span class="l">${l}</span><span class="v">${v}</span><span class="s">${s}</span></button>`).join("");
+
+  $("rows").innerHTML = visible().map((f, r) => {
+    const vac = f.total - f.occupied, ready = vac - f.toClean;
+    const w = v => f.total ? (v / f.total * 100) : 0;
+    const occ = f.total
+      ? `<div class="occ"><b>${pct(f.occupied, f.total)}%</b><span class="sub">${num(f.occupied)} of ${num(f.total)} units</span></div>
+         <div class="bar" role="img" aria-label="${num(f.occupied)} occupied, ${f.toClean} need cleaning, ${ready} ready to rent">
+           <span class="seg s-occ" style="--r:${r};flex:0 0 ${w(f.occupied)}%"></span>
+           <span class="seg s-clean" style="--r:${r};flex:0 0 ${w(f.toClean)}%"></span>
+           <span class="seg s-ready" style="--r:${r};flex:1"></span></div>`
+      : `<div class="occ"><b class="zero">No units</b></div><div class="bar"><span class="seg s-ready" style="flex:1"></span></div>`;
+    return `${facility ? '<div class="row">' : `<button class="row" type="button" data-facility="${f.name}">`}
+      <span class="name-cell"><span class="name">${f.name}${facility ? "" : '<span class="arrow" aria-hidden="true">↗</span>'}</span><span class="sub">${num(f.total)} units</span></span>
+      <span class="occ-cell">${occ}</span>
+      <span class="cell" data-l="Vacant units"><b>${z(vac)}</b><small class="${f.toClean ? "due" : ""}">${f.toClean ? num(f.toClean) + " need cleaning" : "All ready to rent"}</small></span>
+      <span class="cell" data-l="Tenants"><b>${z(f.tenants)}</b><small class="${f.followUp ? "due" : ""}">${f.followUp ? num(f.followUp) + " to follow up" : "None to follow up"}</small></span>
+      <span class="cell" data-l="Pending"><b>${inr(f.pending)}</b><small>${f.pending ? "From " + num(f.pendingTenants) + " tenants" : "Nothing outstanding"}</small></span>
+    ${facility ? "</div>" : "</button>"}`;
+  }).join("");
+}
+
+const metricLabels = {
+  tenants: "Active tenants", pending: "Pending to collect",
+  followUp: "Tenants to follow up", toClean: "Units to clean"
+};
+
+function showFacility(name) {
+  facility = name;
+  breakdown = null;
+  render();
+  renderBreakdown();
+  $("headline").focus();
+}
+
+function renderBreakdown() {
+  $("breakdown").hidden = !breakdown;
+  if (!breakdown) return;
+  $("break-title").textContent = metricLabels[breakdown];
+  $("details").innerHTML = visible().map(f => `<div class="break-row"><span>${f.name}</span>
+    <strong>${breakdown === "pending" ? `${inr(f.pending)} · ${num(f.pendingTenants)} tenants` : num(f[breakdown])}</strong></div>`).join("");
+}
+
+$("home").addEventListener("click", event => {
+  event.preventDefault();
+  showFacility($("persona").value === "owner" ? null : "Hyderabad");
+});
+$("persona").addEventListener("change", () => {
+  showFacility($("persona").value === "owner" ? null : "Hyderabad");
+  $("persona").focus();
+});
+$("rows").addEventListener("click", event => {
+  const row = event.target.closest("[data-facility]");
+  if (row && assigned().some(f => f.name === row.dataset.facility)) showFacility(row.dataset.facility);
+});
+$("kpis").addEventListener("click", event => {
+  const card = event.target.closest("[data-metric]");
+  if (!card) return;
+  returnTo = card.dataset.metric;
+  breakdown = returnTo;
+  render();
+  renderBreakdown();
+  $("break-title").focus();
+});
+$("close").addEventListener("click", () => {
+  breakdown = null;
+  render();
+  renderBreakdown();
+  document.querySelector(`[data-metric="${returnTo}"]`).focus();
+});
+render();
+</script>
+</body>
+</html>

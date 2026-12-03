@@ -129,6 +129,8 @@ The [MVP completion checklist](PILOT_DEPLOYMENT.md#mvp-completion-checklist) def
 
 ## Stage 7 · Operator experience redesign
 
+- [x] Build the [Nest Corp dashboard preview](work/storage-ops-nest-corp-preview.html) from the supplied HTML. Scripted checks covered facility drill-down, Home, collections breakdown, and the Hyderabad-only operator view. The user approved the preview visually. Live integration remains open.
+
 Use pilot feedback to redesign the browser app around the tasks owners, facility managers, and read-only staff perform. The browser remains the place to manage operational records. ChatGPT remains the place to ask questions through MCP.
 
 ### Role workspaces
