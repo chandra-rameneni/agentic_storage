@@ -6,42 +6,92 @@ export const storageHomeHtml = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Storage Ops</title>
 <style>
-  :root { color-scheme: light dark; font: 16px/1.55 system-ui; }
-  body { margin: 0; color: light-dark(#172b24,#e5f2eb); background: light-dark(#f2f6f3,#17211d); }
-  main { max-width: 900px; margin: auto; padding: clamp(16px,4vw,40px); }
+  :root {
+    color-scheme: light dark;
+    --canvas: light-dark(#f5f7fa, #141925);
+    --surface: light-dark(#fff, #1c2331);
+    --ink: light-dark(#172236, #eef3ff);
+    --muted: light-dark(#526074, #abbad2);
+    --line: light-dark(#e0e5ed, #3b465a);
+    --blue: light-dark(#285bbe, #a9c6ff);
+    --tint: light-dark(#edf3ff, #253754);
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; color: var(--ink); background: var(--canvas); }
+  .shell { display: grid; grid-template-columns: 184px minmax(0, 1fr); min-height: 100vh; }
+  aside { background: var(--surface); border-right: 1px solid var(--line); padding: 20px 12px; }
+  .brand { display: flex; gap: 9px; align-items: center; margin: 0 0 17px; font-weight: 700; }
+  .mark { background: #285bbe; color: white; border-radius: 8px; padding: 4px 8px; }
+  .workspace { min-width: 0; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 61px; padding: 12px clamp(14px, 4vw, 36px); border-bottom: 1px solid var(--line); }
+  main { max-width: 1040px; margin: auto; padding: 22px clamp(14px, 4vw, 36px) 32px; }
   h1, h2, p { margin: 0 0 12px; }
-  button, select { font: inherit; color: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid light-dark(#a7bdb0,#526b5e); background: light-dark(white,#24332b); }
-  #tiles, dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(210px,100%),1fr)); gap: 12px; margin: 16px 0; }
-  #tiles button { text-align: left; padding: 18px; }
-  #tiles small { display: block; }
-  dl div { padding: 12px; border-radius: 8px; background: light-dark(white,#24332b); }
-  dd { margin: 0; font-size: 1.5em; font-weight: 650; }
-  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-  td, th { padding: 8px; text-align: left; border-bottom: 1px solid light-dark(#d6e2da,#46574e); overflow-wrap: anywhere; }
-  #portfolio table button { text-align: left; }
-  #back { margin: 12px 0; }
-  select { max-width: 100%; }
+  h1 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -.035em; }
+  h2 { font-size: 22px; }
+  small, dt, #crumb { color: var(--muted); }
+  button, select { font: inherit; color: inherit; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); max-width: 100%; }
+  button:not(:disabled) { cursor: pointer; }
+  button:not(:disabled):hover { border-color: var(--blue); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  nav { display: grid; gap: 5px; }
+  nav button { text-align: left; border-color: transparent; }
+  nav button[aria-current="page"], #tiles button:first-child { color: var(--blue); background: var(--tint); }
+  #tiles, dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 12px; margin: 16px 0; }
+  #tiles button { text-align: left; padding: 18px; min-height: 104px; }
+  #tiles small { display: block; margin-top: 5px; }
+  .panel, dl div { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .panel + .panel { margin-top: 12px; }
+  dd { margin: 0; font-size: 1.6em; font-weight: 700; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 8px 5px; text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  #portfolio table button { text-align: left; color: var(--blue); }
+  #unit-options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  #back { color: var(--blue); }
+  @media (max-width: 640px) {
+    .shell { grid-template-columns: 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 14px; }
+    .brand { margin-bottom: 6px; }
+    nav { display: flex; flex-wrap: wrap; }
+  }
 </style>
-<main>
-  <h1>Storage Ops</h1>
-  <label id="facility-label" hidden>Facility <select id="facility"></select></label>
-  <p id="status" role="status">Loading your facilities…</p>
-  <button id="retry" hidden>Try again</button>
-  <section id="portfolio" aria-label="Organization overview" hidden></section>
-  <div id="home" hidden>
-    <div id="tiles">
-      <button id="dashboard"><strong>Open facility dashboard</strong><small>See occupancy, tenants and lease totals</small></button>
-      <button id="units"><strong>Manage units</strong><small>View and filter unit inventory</small></button>
-    </div>
+<div class="shell">
+  <aside>
+    <div class="brand"><span class="mark" aria-hidden="true">▥</span> Storage Ops</div>
+    <nav aria-label="Workspace">
+      <button id="nav-home" disabled><span aria-hidden="true">⌂</span> Home</button>
+      <button id="nav-dashboard" hidden>Facility dashboard</button>
+      <button id="nav-units" hidden>Manage units</button>
+    </nav>
+  </aside>
+  <div class="workspace">
+    <header>
+      <button id="back" hidden><span aria-hidden="true">⌂</span> Home</button>
+      <span id="crumb" hidden></span>
+      <label id="facility-label" hidden>Facility <select id="facility"></select></label>
+      <strong id="facility-name" hidden></strong>
+    </header>
+    <main>
+      <h1 id="page-title">Storage Ops</h1>
+      <p id="status" role="status">Loading your facilities…</p>
+      <button id="retry" hidden>Try again</button>
+      <section id="portfolio" aria-label="Organization overview" hidden></section>
+      <div id="home" hidden>
+        <div id="tiles">
+          <button id="dashboard"><strong>Open facility dashboard</strong><small>See occupancy, tenants and lease totals</small></button>
+          <button id="units"><strong>Manage units</strong><small>View and filter unit inventory</small></button>
+        </div>
+      </div>
+      <div id="unit-options" hidden>
+        <label>Status <select id="filter"></select></label>
+        <button id="previous">Previous page</button>
+        <button id="next">Next page</button>
+      </div>
+      <section id="detail" aria-label="Facility details" hidden></section>
+    </main>
   </div>
-  <button id="back" hidden>Back to Storage Ops Home</button>
-  <section id="detail" aria-label="Facility details" hidden></section>
-  <div id="unit-options" hidden>
-    <label>Status <select id="filter"></select></label>
-    <button id="previous">Previous page</button>
-    <button id="next">Next page</button>
-  </div>
-</main>
+</div>
 <script type="module">
   const byId = id => document.getElementById(id);
   const picker = byId('facility');
@@ -148,7 +198,10 @@ export const storageHomeHtml = `<!doctype html>
           row.append(element('td', value));
         }
       }
-      section.append(element('h2', portfolio.name), table);
+      const panel = element('div', '');
+      panel.className = 'panel';
+      panel.append(element('h2', portfolio.name), table);
+      section.append(panel);
     }
   }
 
@@ -158,9 +211,27 @@ export const storageHomeHtml = `<!doctype html>
     const current = ++request;
     byId('home').hidden = view !== 'home';
     byId('portfolio').hidden = view !== 'portfolio';
-    byId('facility-label').hidden = view === 'portfolio';
-    byId('back').hidden = view === 'portfolio' || (view === 'home' && !portfolios.length);
-    byId('back').textContent = portfolios.length ? '⌂ Home' : 'Back to Storage Ops Home';
+    const facilityView = view !== 'portfolio';
+    const facilityName = picker.selectedOptions[0]?.textContent ?? '';
+    const homeView = portfolios.length ? 'portfolio' : 'home';
+    byId('nav-home').disabled = false;
+    for (const [id, active] of [
+      ['nav-home', view === homeView], ['nav-dashboard', view === 'dashboard'], ['nav-units', view === 'units'],
+    ]) {
+      if (active) byId(id).setAttribute('aria-current', 'page');
+      else byId(id).removeAttribute('aria-current');
+    }
+    byId('nav-dashboard').hidden = !facilityView;
+    byId('nav-units').hidden = !facilityView;
+    byId('facility-label').hidden = !facilityView || picker.options.length < 2;
+    byId('facility-name').hidden = !facilityView || picker.options.length !== 1;
+    byId('facility-name').textContent = facilityName;
+    byId('back').hidden = view === homeView;
+    byId('crumb').hidden = view === homeView;
+    byId('crumb').textContent = view === 'units' ? '› Manage units' : view === 'dashboard' ? '› Facility dashboard' : '› ' + facilityName;
+    byId('page-title').textContent = view === 'portfolio' ? 'Organization overview'
+      : view === 'dashboard' ? 'Facility dashboard' : view === 'units' ? 'Manage units' : facilityName;
+    detail.classList.toggle('panel', view === 'units');
     byId('unit-options').hidden = true;
     retry.hidden = true;
     detail.hidden = true;
@@ -240,7 +311,12 @@ export const storageHomeHtml = `<!doctype html>
   filter.onchange = () => show('units');
   byId('dashboard').onclick = () => show('dashboard');
   byId('units').onclick = () => show('units');
-  byId('back').onclick = () => show(portfolios.length ? 'portfolio' : 'home');
+  byId('nav-dashboard').onclick = () => show('dashboard');
+  byId('nav-units').onclick = () => show('units');
+  byId('nav-home').onclick = byId('back').onclick = () => {
+    show(portfolios.length ? 'portfolio' : 'home');
+    byId('nav-home').focus();
+  };
   byId('previous').onclick = () => show('units', page - 1);
   byId('next').onclick = () => show('units', page + 1);
   loadHome();
