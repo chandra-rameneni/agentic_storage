@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { readAsOperator } from './occupancy.ts';
 
 export const unitStatuses = [
@@ -9,6 +9,17 @@ export type UnitStatus = typeof unitStatuses[number][0];
 export const pageSize = 50;
 
 type LeaseRow = { id: string; unit_number: string; tenant_name: string; status: 'active' | 'ended' };
+
+export function queryFacilityUnits(db: PoolClient, facilityId: string, status: UnitStatus | undefined, unitPage: number) {
+  return db.query<{ unit_number: string; status: UnitStatus; type_name: string | null }>(`
+      SELECT unit.unit_number, unit.status, unit_type.name AS type_name
+      FROM occupancy.units AS unit
+      LEFT JOIN occupancy.unit_types AS unit_type ON unit_type.facility_id = unit.facility_id
+        AND unit_type.id = unit.unit_type_id
+      WHERE unit.facility_id = $1 AND ($2::text IS NULL OR unit.status = $2)
+      ORDER BY unit.unit_number LIMIT $3 OFFSET $4
+  `, [facilityId, status ?? null, pageSize + 1, (unitPage - 1) * pageSize]);
+}
 
 export function getFacility(pool: Pool, operator: string, facilityId: string, status: UnitStatus | undefined,
   unitPage: number, leasePage: number) {
@@ -21,14 +32,7 @@ export function getFacility(pool: Pool, operator: string, facilityId: string, st
     const { rows: counts } = await db.query<{ status: UnitStatus; total: number }>(
       'SELECT status, count(*)::int AS total FROM occupancy.units WHERE facility_id = $1 GROUP BY status', [facilityId],
     );
-    const { rows: units } = await db.query<{ unit_number: string; status: UnitStatus; type_name: string | null }>(`
-      SELECT unit.unit_number, unit.status, unit_type.name AS type_name
-      FROM occupancy.units AS unit
-      LEFT JOIN occupancy.unit_types AS unit_type ON unit_type.facility_id = unit.facility_id
-        AND unit_type.id = unit.unit_type_id
-      WHERE unit.facility_id = $1 AND ($2::text IS NULL OR unit.status = $2)
-      ORDER BY unit.unit_number LIMIT $3 OFFSET $4
-    `, [facilityId, status ?? null, pageSize + 1, (unitPage - 1) * pageSize]);
+    const { rows: units } = await queryFacilityUnits(db, facilityId, status, unitPage);
     const { rows: leases } = await db.query<LeaseRow>(`
       SELECT lease.id, lease.unit_number, lease.status, tenant.name AS tenant_name
       FROM occupancy.leases AS lease

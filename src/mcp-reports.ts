@@ -1,6 +1,6 @@
 import type { Pool } from 'pg';
 import { readAsOperator } from './occupancy.ts';
-import { unitStatuses, type UnitStatus } from './facilities.ts';
+import { pageSize, queryFacilityUnits, unitStatuses, type UnitStatus } from './facilities.ts';
 
 export function getFacilityStatus(pool: Pool, operator: string, facilityId: string) {
   return readAsOperator(pool, operator, async (db) => {
@@ -55,5 +55,17 @@ export function getTenantLeaseSummary(pool: Pool, operator: string, facilityId: 
       GROUP BY facility.id, facility.name
     `, [facilityId, endingBy ?? null]);
     return { facility: facility ?? null };
+  });
+}
+
+
+export function listFacilityUnits(pool: Pool, operator: string, facilityId: string, page: number, status?: UnitStatus) {
+  return readAsOperator(pool, operator, async db => {
+    const { rows: [facility] } = await db.query<{ facility_id: string; name: string }>(
+      'SELECT id AS facility_id, name FROM occupancy.facilities WHERE id = $1', [facilityId],
+    );
+    if (!facility) return { facility: null };
+    const { rows } = await queryFacilityUnits(db, facilityId, status, page);
+    return { facility, units: rows.slice(0, pageSize), page, next_page: rows.length > pageSize ? page + 1 : null };
   });
 }

@@ -67,7 +67,7 @@ test('seed and MCP responses respect organization boundaries', async (t) => {
   };
 
   assert.deepEqual((await a.listTools()).tools.map(({ name }) => name), [
-    'get_occupancy_summary', 'get_facility_status', 'list_vacant_units', 'get_tenant_lease_summary',
+    'get_occupancy_summary', 'get_facility_status', 'list_vacant_units', 'get_tenant_lease_summary', 'open_storage_ops', 'list_facility_units',
   ]);
   assert.deepEqual(await invoke(a, { facility_id: 'central' }, 'get_facility_status'), {
     facility: { facility_id: 'central', name: 'Central Storage', total_units: 10, vacant: 5, occupied: 4, reserved: 1, out_of_service: 0 },
@@ -106,10 +106,29 @@ test('seed and MCP responses respect organization boundaries', async (t) => {
   ] });
   assert.deepEqual(await invoke(a, { facility_id: 'west' }), { facilities: [] });
 
+  const home = (await a.listTools()).tools.find(tool => tool.name === 'open_storage_ops');
+  assert.deepEqual(home?._meta?.['openai/ui'], { entrypoints: [{ type: 'global' }] });
+  const resourceUri = 'ui://storage-ops/home.html';
+  const widget = await a.readResource({ uri: resourceUri });
+  const [html] = widget.contents;
+  assert.ok(html && 'text' in html);
+  assert.match(html.text, /Open facility dashboard/);
+  assert.match(html.text, /Manage units/);
+  const inventory = await invoke(a, { facility_id: 'central' }, 'list_facility_units');
+  assert.ok(inventory && typeof inventory === 'object' && 'units' in inventory && Array.isArray(inventory.units));
+  assert.equal(inventory.units.length, 10);
+  assert.deepEqual(await invoke(manager, {}, 'open_storage_ops'), {
+    facilities: [{ facility_id: 'north', name: 'North Storage' }],
+  });
+  const filtered = await invoke(a, { facility_id: 'central', status: 'vacant' }, 'list_facility_units');
+  assert.ok(filtered && typeof filtered === 'object' && 'units' in filtered && Array.isArray(filtered.units));
+  assert.deepEqual(filtered.units.map(unit => unit.unit_number), ['001', '002', '003', '004', '005']);
+
   const refusal = "I can't provide that information.";
   assert.ok(a.getInstructions()?.includes(refusal));
   assert.ok(a.getInstructions()?.includes("Use plain conversational English."));
   for (const { name, description } of (await a.listTools()).tools) {
+    if (name === 'open_storage_ops') continue;
     assert.ok(description?.includes(refusal));
     const lookup = (facility_id: string) => a.callTool({ name, arguments: { facility_id } });
     const restricted = await lookup('west');

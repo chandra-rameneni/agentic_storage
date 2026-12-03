@@ -6,8 +6,10 @@ import { Pool } from 'pg';
 import { z } from 'zod';
 import { createRemoteJWKSet } from 'jose';
 import { createOAuthIdentity, occupancyScope } from './oauth.ts';
-import { getFacilityStatus, listVacantUnits, getTenantLeaseSummary } from './mcp-reports.ts';
-import { getOccupancy, readAsOperator } from './occupancy.ts';
+import { getFacilityStatus, listVacantUnits, listFacilityUnits, getTenantLeaseSummary } from './mcp-reports.ts';
+import { storageHomeHtml, storageHomeUri } from './storage-home.ts';
+import { unitStatuses } from './facilities.ts';
+import { getFacilityOverview, getOccupancy, readAsOperator } from './occupancy.ts';
 
 export function hasReportingMembership(pool: Pool, operator: string) {
   return readAsOperator(pool, operator, async db => {
@@ -91,6 +93,35 @@ export function createServer(
       description: 'Count active tenants and active or ended leases for one authorized facility. Optionally count active leases with recorded end dates on or before ending_by.' + ' ' + responseInstructions,
       inputSchema: { facility_id: facilityId, ending_by: z.iso.date().optional() },
     }, ({ facility_id, ending_by }) => report(() => getTenantLeaseSummary(pool, operator, facility_id, ending_by)));
+
+    const mimeType = 'text/html;profile=mcp-app';
+    mcp.registerResource('Storage Ops Home', storageHomeUri, { mimeType }, async () => ({
+      contents: [{
+        uri: storageHomeUri, mimeType, text: storageHomeHtml,
+        _meta: { 'openai/ui': { preferredDisplayMode: 'fullscreen', availableDisplayModes: ['inline', 'fullscreen'] } },
+      }],
+    }));
+    mcp.registerTool('open_storage_ops', {
+      ...readOnly,
+      title: 'Storage Ops',
+      description: 'Open Storage Ops Home and list facilities available to the signed-in operator.',
+      inputSchema: {},
+      _meta: {
+        ...readOnly._meta,
+        ui: { resourceUri: storageHomeUri },
+        'openai/ui': { entrypoints: [{ type: 'global' }] },
+      },
+    }, () => report(async () => ({ facilities: (await getFacilityOverview(pool, operator))
+      .map(({ facility_id, name }) => ({ facility_id, name })) }), false));
+    mcp.registerTool('list_facility_units', {
+      ...readOnly,
+      description: 'List units at an authorized facility, with optional status filtering and paging. ' + responseInstructions,
+      inputSchema: {
+        facility_id: facilityId,
+        page: z.number().int().min(1).max(100000).default(1),
+        status: z.enum(unitStatuses.map(([status]) => status)).optional(),
+      },
+    }, ({ facility_id, page, status }) => report(() => listFacilityUnits(pool, operator, facility_id, page, status)));
 
     try {
       await mcp.connect(transport);
