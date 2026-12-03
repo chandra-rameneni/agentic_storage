@@ -98,7 +98,11 @@ export function createServer(
     mcp.registerResource('Storage Ops Home', storageHomeUri, { mimeType }, async () => ({
       contents: [{
         uri: storageHomeUri, mimeType, text: storageHomeHtml,
-        _meta: { 'openai/ui': { preferredDisplayMode: 'fullscreen', availableDisplayModes: ['inline', 'fullscreen'] } },
+        _meta: {
+          'openai/ui': { preferredDisplayMode: 'fullscreen', availableDisplayModes: ['inline', 'fullscreen'] },
+          ui: { csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] } },
+          'openai/widgetCSP': { resource_domains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] },
+        },
       }],
     }));
     mcp.registerTool('open_storage_ops', {

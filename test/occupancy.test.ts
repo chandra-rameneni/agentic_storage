@@ -113,6 +113,10 @@ test('seed and MCP responses respect organization boundaries', async (t) => {
   const [html] = widget.contents;
   assert.ok(html && 'text' in html);
   assert.match(html.text, /Facility comparison/);
+  assert.match(html.text, /Lato/);
+  for (const label of ['Active tenants', 'Pending to collect', 'Tenants to follow up', 'Units to clean']) {
+    assert.ok(html.text.includes(label), label);
+  }
   assert.match(html.text, /facility\.occupied, facility\.total/);
   assert.match(html.text, /picker\.value = facility\.facility_id;\s*show\('dashboard'\)/);
   assert.match(html.text, /Manage units/);

@@ -131,6 +131,7 @@ The [MVP completion checklist](PILOT_DEPLOYMENT.md#mvp-completion-checklist) def
 
 - [x] Build the [Nest Corp dashboard preview](work/storage-ops-nest-corp-preview.html) from the supplied HTML. Scripted checks covered facility drill-down, Home, collections breakdown, and the Hyderabad-only operator view. The user approved the preview visually.
 - [x] Integrate the sage and slate dashboard in the existing ChatGPT app. Organization owners get a live facility comparison and can open each facility dashboard. Facility operators land on their assigned dashboard. Type checking and all seven local tests passed.
+- [x] Restore the approved preview layout in the ChatGPT dashboard, including Lato, the four-card strip, and aligned facility columns. Live tenant counts use the existing scoped report. Local type checking and all seven tests passed.
 - [ ] Verify the deployed ChatGPT dashboard with the Nest Corp admin and Hyderabad-only operator accounts. Collections, follow-ups, and cleaning figures require verified data sources.
 
 Use pilot feedback to redesign the browser app around the tasks owners, facility managers, and read-only staff perform. The browser remains the place to manage operational records. ChatGPT remains the place to ask questions through MCP.
